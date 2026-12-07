@@ -2,6 +2,8 @@
 
 A dashboard for exploring TV and replay audiences, built end to end (data, API, web app).
 
+[Watch the local demo (33 seconds, French captions, MP4)](docs/demo/audience-pulse-fr.mp4) · [Local operation and restore rehearsal](docs/operations.md)
+
 **All data is fictional.** Channels, programmes and figures are invented.
 
 Status: work in progress. Done so far: a deterministic data generator, and its loading into PostgreSQL with row-level security between two fictional organisations. The API handles sign-in with server-side sessions and serves the overview figures of the signed-in organisation. The web app signs users in, in French or English, and shows the three indicators, the daily audience curve and the channel ranking over a chosen period and channel, each chart with a table of the same values. Chromium checks shared links, organisation-specific filters, keyboard navigation and automated accessibility on the login and overview pages.
