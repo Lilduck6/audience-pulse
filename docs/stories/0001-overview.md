@@ -1,6 +1,6 @@
 # 0001: Audience overview
 
-Status: in progress. The API serves the figures (PULSE-6), the web app handles sign-in and the URL filters (PULSE-7) shows the indicators with their states (PULSE-8), and draws the daily curve and the ranking with their tables (PULSE-9); the end-to-end and accessibility checks are still to be done (PULSE-10).
+Status: done in 0.1.0 (PULSE-6 to PULSE-10). Keyboard use is checked on one browser journey and accessibility automatically; not tried with a screen reader.
 
 As a programming manager of a client organisation, I want to see how the audience of my
 channels evolves over a period, so that I can prepare decisions on the schedule.

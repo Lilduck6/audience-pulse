@@ -28,6 +28,15 @@ npm run lint && npm run typecheck && npm test && npm run build
 
 TypeScript stays on 6.0 until `typescript-eslint` supports 7.
 
+Use the project's `npm` scripts: `npx` can download a package without asking.
+
+Browser journeys, on the whole stack (copy `.env.example` to `.env` first):
+
+```bash
+docker compose up -d --build web          # http://127.0.0.1:8080
+docker compose run --rm --build e2e
+```
+
 ## Database
 
 Copy the values of `.env.example` into your environment (they are local only), then:
