@@ -24,11 +24,17 @@ Copy the values of `.env.example` into your environment (they are local only), t
 
 ```bash
 .venv/Scripts/alembic upgrade head
-.venv/Scripts/python -m pulse_data load      # two years of fictional data
+.venv/Scripts/python -m pulse_data load      # two years of fictional data, and demo accounts
+.venv/Scripts/uvicorn --factory pulse_api.main:app_from_env   # API on http://127.0.0.1:8000/api/docs
 ```
 
 The tests create their own `pulse_test` database. They set the password of the `pulse_app`
 role from `PULSE_APP_PASSWORD` (default: the local value), which all databases share.
+
+Demonstration accounts: `admin@boreal.example`, `analyst@boreal.example`, and the same for
+`sextant.example`. With `PULSE_LOCAL_DEMO=true` their password is `PULSE_DEMO_PASSWORD`.
+Without it, set one `PULSE_PASSWORD_<ORGANISATION>_<ROLE>` per account, all different. To change
+a password, set the new value and run `python -m pulse_data load --if-empty`.
 
 ## Conventions
 

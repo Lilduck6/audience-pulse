@@ -1,7 +1,7 @@
 """The test suite must never reset a role password on a server that is not a throwaway one."""
 
 import pytest
-from conftest import LOCAL_APP_PASSWORD, app_password_for
+from infra.database_guard import LOCAL_APP_PASSWORD, app_password_for
 
 REMOTE = "postgresql://owner@db.example.com:5432/pulse"
 
