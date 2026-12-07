@@ -1,4 +1,4 @@
-# Local development only. Production settings live in infra/ (see the plan).
+# Local only: for development and the demonstration (see docs/operations.md).
 services:
   db:
     image: postgres:17

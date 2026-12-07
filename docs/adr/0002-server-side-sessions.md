@@ -33,8 +33,9 @@ A signed token (JWT) was rejected: revoking it needs a server-side list anyway.
 - Trying one password on many e-mails from one address is not limited.
 - Someone who can use many addresses can keep guessing one account. Someone behind the same
   address as a user (same office) can block that user for 15 minutes.
-- The client address is only meaningful if the API trusts the proxy headers from our own proxy
-  and no other (to be set with the containers).
+- The client address is only meaningful because the API trusts the proxy headers from our own
+  proxy and no other: its address is fixed in `docker-compose.yml` and in `api/Dockerfile`.
+  Changing one means changing the other.
 - The `app` tables have no row-level security: they are read before the organisation is known.
   An SQL injection would expose password hashes. Queries are parameterised.
 - No self-service password change, no reset, no second factor. The owner changes a password by

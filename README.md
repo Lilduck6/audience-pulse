@@ -54,7 +54,8 @@ browser ── nginx ── FastAPI ── PostgreSQL
 ## How organisations are kept apart
 
 - The organisation always comes from the signed-in session, never from a request parameter.
-- Every query filters on it, **and** PostgreSQL row-level security enforces it again.
+- Every query on an organisation's data filters on it, **and** PostgreSQL row-level security
+  enforces it again.
 - The API connects with a role that owns nothing and cannot bypass those rules.
 - Asking for another organisation's channel answers like asking for one that does not exist.
 
@@ -80,7 +81,10 @@ cd web && npm ci && npm run lint && npm run typecheck && npm test && npm run bui
 ```
 
 On Linux or macOS, replace `.venv/Scripts` with `.venv/bin`. The Python tests use the database
-started by Compose, on port 5432.
+started by Compose, on port 5432, with the values of `.env.example`. If you changed them in
+`.env`, set the same `DATABASE_URL` and `PULSE_APP_PASSWORD` in your shell first: the tests set
+the password of the application's database role. If port 5432 is taken, set `PULSE_DB_PORT` in
+`.env` and the same port in `DATABASE_URL`.
 
 ## Working with an AI assistant
 

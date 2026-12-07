@@ -26,6 +26,12 @@ describe("useFilters", () => {
     expect(result.current.search).toBe("?from=2026-11-01&to=2026-11-02&channel=alpha");
   });
 
+  test("removes a channel that is not in the list, and keeps the rest of the URL", () => {
+    const { result } = mount("/?from=2026-11-01&channel=foreign", ["alpha"]);
+
+    expect(result.current.search).toBe("?from=2026-11-01");
+  });
+
   test("keeps the channel of the URL while the channel list has not arrived", () => {
     const { result } = mount("/?channel=alpha", []);
     expect(result.current.filters[0].channel).toBeNull();
