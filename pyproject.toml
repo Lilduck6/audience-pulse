@@ -10,14 +10,14 @@ requires-python = ">=3.12"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13"]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "detect-secrets>=1.5"]
 
 [tool.setuptools.packages.find]
 where = ["data", "api"]
 include = ["pulse_data*", "pulse_api*"]
 
 [tool.pytest.ini_options]
-testpaths = ["data/tests"]
+testpaths = ["data/tests", "infra/tests"]
 
 [tool.ruff]
 line-length = 100
