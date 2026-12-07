@@ -1,0 +1,54 @@
+{
+  "app": {
+    "name": "Audience Pulse",
+    "fictional": "All channels, programmes and figures are invented.",
+    "loading": "Loading…",
+    "unreachable": "The server cannot be reached.",
+    "retry": "Try again",
+    "language": "Language"
+  },
+  "login": {
+    "title": "Sign in",
+    "pitch": "See how your channels' audiences move, day by day.",
+    "email": "E-mail",
+    "passcode": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "invalid": "Wrong e-mail or password.",
+    "tooMany": "Too many attempts. Wait 15 minutes, then try again.",
+    "unavailable": "Sign-in is unavailable. Try again in a moment."
+  },
+  "header": {
+    "signOut": "Sign out",
+    "signOutFailed": "Sign-out failed. You are still signed in."
+  },
+  "overview": {
+    "title": "Audience overview",
+    "filters": "Period and channel",
+    "from": "From",
+    "to": "To",
+    "channel": "Channel",
+    "allChannels": "All my channels",
+    "reset": "Reset",
+    "averageAudience": "Average audience",
+    "averageAudienceHint": "Viewers at any minute, live",
+    "marketShare": "Audience share",
+    "shareHint": "Of all live viewing",
+    "shareNeedsChannel": "Select a channel to see its share.",
+    "hoursViewed": "Hours viewed",
+    "hoursSplit": "{{live}} live, {{replay}} replay",
+    "empty": "No data for this period.",
+    "emptyHint": "Choose other dates, or reset the filters.",
+    "error": "The figures could not be loaded.",
+    "dailyTitle": "Average audience per day",
+    "dailyLabel": "Average audience per day, {{from}} to {{to}}",
+    "rankingTitle": "Average audience by channel",
+    "selected": "{{name}} (selected)",
+    "viewData": "View data",
+    "date": "Date"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "back": "Back to the overview"
+  }
+}

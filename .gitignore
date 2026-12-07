@@ -3,6 +3,9 @@ docs/superpowers/
 notes/
 .superpowers/
 
+# Personal assistant settings
+.claude/settings.local.json
+
 # Secrets
 .env
 .env.*
@@ -17,3 +20,5 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.cache/
+web/test-results/

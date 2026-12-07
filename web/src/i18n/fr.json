@@ -1,0 +1,54 @@
+{
+  "app": {
+    "name": "Audience Pulse",
+    "fictional": "Chaînes, programmes et chiffres sont tous inventés.",
+    "loading": "Chargement…",
+    "unreachable": "Le serveur est injoignable.",
+    "retry": "Réessayer",
+    "language": "Langue"
+  },
+  "login": {
+    "title": "Connexion",
+    "pitch": "Suivez l'audience de vos chaînes, jour après jour.",
+    "email": "Adresse e-mail",
+    "passcode": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "invalid": "E-mail ou mot de passe incorrect.",
+    "tooMany": "Trop d'essais. Attendez 15 minutes, puis recommencez.",
+    "unavailable": "La connexion est indisponible. Réessayez dans un instant."
+  },
+  "header": {
+    "signOut": "Se déconnecter",
+    "signOutFailed": "La déconnexion a échoué. Vous êtes toujours connecté."
+  },
+  "overview": {
+    "title": "Vue d'ensemble des audiences",
+    "filters": "Période et chaîne",
+    "from": "Du",
+    "to": "Au",
+    "channel": "Chaîne",
+    "allChannels": "Toutes mes chaînes",
+    "reset": "Réinitialiser",
+    "averageAudience": "Audience moyenne",
+    "averageAudienceHint": "Personnes devant l'écran à chaque minute, en direct",
+    "marketShare": "Part d'audience",
+    "shareHint": "De tout le temps regardé en direct",
+    "shareNeedsChannel": "Choisissez une chaîne pour voir sa part.",
+    "hoursViewed": "Heures vues",
+    "hoursSplit": "{{live}} en direct, {{replay}} en replay",
+    "empty": "Aucune donnée sur cette période.",
+    "emptyHint": "Choisissez d'autres dates, ou réinitialisez les filtres.",
+    "error": "Les chiffres n'ont pas pu être chargés.",
+    "dailyTitle": "Audience moyenne par jour",
+    "dailyLabel": "Audience moyenne par jour, du {{from}} au {{to}}",
+    "rankingTitle": "Audience moyenne par chaîne",
+    "selected": "{{name}} (sélectionnée)",
+    "viewData": "Voir les données",
+    "date": "Date"
+  },
+  "notFound": {
+    "title": "Cette page n'existe pas",
+    "back": "Retour à la vue d'ensemble"
+  }
+}

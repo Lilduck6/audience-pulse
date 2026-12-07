@@ -1,0 +1,9 @@
+# Local portfolio demonstration. Keep PostgreSQL inside the Compose network.
+services:
+  db:
+    ports: !reset []
+    restart: unless-stopped
+  api:
+    restart: unless-stopped
+  web:
+    restart: unless-stopped
