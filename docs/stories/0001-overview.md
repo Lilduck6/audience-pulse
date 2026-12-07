@@ -1,6 +1,6 @@
 # 0001: Audience overview
 
-Status: not implemented yet.
+Status: in progress. The API serves the figures (PULSE-6); there is no screen yet.
 
 As a programming manager of a client organisation, I want to see how the audience of my
 channels evolves over a period, so that I can prepare decisions on the schedule.
@@ -23,3 +23,10 @@ channels evolves over a period, so that I can prepare decisions on the schedule.
 ## Out of scope
 
 Programme drill-down, data export, alerts.
+
+## Definitions
+
+- **Average audience**: live minutes viewed divided by the minutes of the days that have data.
+- **Audience share**: a channel's live minutes divided by the live minutes of the whole market
+  on the same days. Replay is not part of it.
+- **Hours viewed**: live hours plus 7-day replay hours.
