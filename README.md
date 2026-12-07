@@ -92,6 +92,7 @@ how each one was found, in [docs/ai-review-log.md](docs/ai-review-log.md).
 ## Known limits
 
 - No online hosting, so no HTTPS in front of the application.
+- Only one copy can run on a computer at a time: the proxy's network address is fixed.
 - The other organisation's daily total can be estimated from the market total
   ([ADR 0001](docs/adr/0001-postgres-row-level-security.md)).
 - Sign-in attempts are limited per e-mail and address only; there is no password reset and no
