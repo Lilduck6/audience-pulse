@@ -4,11 +4,13 @@ import { useTranslation } from "react-i18next";
 import { useMeta, useOverview } from "../../api/queries";
 import { useFilters } from "../../filters/useFilters";
 import { formatDay } from "../../i18n/format";
+import { ChannelRanking } from "./ChannelRanking";
+import { DailyChart } from "./DailyChart";
 import { DataState } from "./DataState";
 import { FiltersBar } from "./FiltersBar";
 import { KpiCards } from "./KpiCards";
 
-/** Filters above, indicators below. */
+/** Filters above; indicators, daily curve and ranking below. */
 export function OverviewPage() {
   const { t, i18n } = useTranslation();
   const meta = useMeta();
@@ -24,7 +26,14 @@ export function OverviewPage() {
       return <DataState status="error" onRetry={() => void overview.refetch()} />;
     if (!data) return <DataState status="loading" />;
     if (!data.kpis) return <DataState status="empty" />;
-    return <KpiCards kpis={data.kpis} />;
+    return (
+      <>
+        <KpiCards kpis={data.kpis} />
+        <DailyChart daily={data.daily} language={language} />
+        {/* The channel of the figures on screen, which may lag behind the filter. */}
+        <ChannelRanking ranking={data.ranking} selected={data.channel} language={language} />
+      </>
+    );
   };
 
   return (

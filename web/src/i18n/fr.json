@@ -39,7 +39,13 @@
     "hoursSplit": "{{live}} en direct, {{replay}} en replay",
     "empty": "Aucune donnée sur cette période.",
     "emptyHint": "Choisissez d'autres dates, ou réinitialisez les filtres.",
-    "error": "Les chiffres n'ont pas pu être chargés."
+    "error": "Les chiffres n'ont pas pu être chargés.",
+    "dailyTitle": "Audience moyenne par jour",
+    "dailyLabel": "Audience moyenne par jour, du {{from}} au {{to}}",
+    "rankingTitle": "Audience moyenne par chaîne",
+    "selected": "{{name}} (sélectionnée)",
+    "viewData": "Voir les données",
+    "date": "Date"
   },
   "notFound": {
     "title": "Cette page n'existe pas",

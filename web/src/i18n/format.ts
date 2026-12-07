@@ -25,3 +25,20 @@ export function formatPercent(ratio: number, language: string): string {
     maximumFractionDigits: 1,
   }).format(ratio);
 }
+
+/** A large number shortened for a chart axis or a bar label. */
+export function formatCompact(value: number, language: string): string {
+  // British English writes millions "m", which reads as metres on an axis.
+  return new Intl.NumberFormat(language === "fr" ? "fr-FR" : "en-US", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+/** A chart tick: the day, or the month and year when the period spans several years. */
+export function formatTick(iso: string, language: string, withYear: boolean): string {
+  return new Intl.DateTimeFormat(locale(language), {
+    ...(withYear ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }),
+    timeZone: "UTC",
+  }).format(new Date(`${iso}T00:00:00Z`));
+}
