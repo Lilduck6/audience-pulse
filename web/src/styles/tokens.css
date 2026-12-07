@@ -1,0 +1,261 @@
+/* Design tokens and base styles. The one flourish is the test-card stripe. */
+:root {
+  color-scheme: light;
+
+  --night: #101c36;
+  --ink: #182238;
+  --quiet: #545f75;
+  --paper: #ffffff;
+  --mist: #f1f3f7;
+  --line: #cbd1dd;
+  --signal: #2743c4;
+  --alert: #a4231c;
+  --on-night: #ffffff;
+  --on-night-quiet: #c3cbe0;
+
+  /* Colour bars of a television test card, softened. */
+  --stripe: linear-gradient(
+    90deg,
+    #d9d9d9 0 14.28%,
+    #d8c64a 0 28.57%,
+    #46b7c4 0 42.86%,
+    #55a869 0 57.14%,
+    #b3619f 0 71.43%,
+    #c35348 0 85.71%,
+    #3d55b8 0
+  );
+
+  --display: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --text: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --radius: 0.25rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mist);
+  color: var(--ink);
+  font: 1rem/1.5 var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+.brand,
+.login-pitch {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+h1 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.75rem;
+}
+
+button,
+input {
+  font: inherit;
+  border-radius: var(--radius);
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+button.primary {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.error {
+  color: var(--alert);
+}
+
+.notice {
+  padding: var(--space-3);
+}
+
+.languages {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.languages button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) calc(var(--space-2) + 4px);
+  background: var(--stripe) bottom / 100% 4px no-repeat, var(--night);
+  color: var(--on-night);
+}
+
+.header .brand {
+  font-size: 1.25rem;
+}
+
+.header .organisation {
+  margin-right: auto;
+}
+
+.header .user {
+  color: var(--on-night-quiet);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.header :focus-visible,
+.login-intro :focus-visible {
+  outline-color: var(--on-night);
+}
+
+/* On the night background, the pressed language is the light one. */
+.header button {
+  border-color: var(--on-night-quiet);
+  background: transparent;
+  color: var(--on-night);
+}
+
+.header .languages button[aria-pressed="true"] {
+  border-color: var(--on-night);
+  background: var(--on-night);
+  color: var(--night);
+}
+
+.header-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #ffd2ce;
+}
+
+.page {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+.channels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.channels li {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100vh;
+}
+
+.login-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + 12px);
+  background: var(--stripe) bottom / 100% 12px no-repeat, var(--night);
+  color: var(--on-night);
+}
+
+.login-intro p {
+  margin: 0;
+}
+
+.login-intro .brand {
+  font-size: 1.25rem;
+}
+
+.login-pitch {
+  max-width: 14ch;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+}
+
+.login-fictional {
+  color: var(--on-night-quiet);
+  font-size: 0.875rem;
+}
+
+.login-main {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  background: var(--paper);
+}
+
+.login-main .languages {
+  align-self: flex-end;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 22rem);
+  margin: auto;
+  padding: var(--space-4) 0;
+}
+
+.login-form label {
+  margin-top: var(--space-2);
+  color: var(--quiet);
+}
+
+.login-form input {
+  min-height: 2.75rem;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--quiet);
+}
+
+.login-form button {
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 45rem) {
+  .login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-intro {
+    padding: var(--space-3) var(--space-3) calc(var(--space-3) + 12px);
+    gap: var(--space-2);
+  }
+
+  .login-pitch {
+    max-width: none;
+    font-size: 1.5rem;
+  }
+}

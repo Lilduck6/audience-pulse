@@ -23,6 +23,21 @@ secrets:
     - pip install -r requirements.lock
     - git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
 
+web:
+  stage: test
+  image: node:26
+  cache:
+    key:
+      files: [web/package-lock.json]
+    paths: [web/.npm]
+  script:
+    - cd web
+    - npm ci --cache .npm
+    - npm run lint
+    - npm run typecheck
+    - npm test
+    - npm run build
+
 python:
   stage: test
   services:

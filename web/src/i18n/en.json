@@ -1,0 +1,30 @@
+{
+  "app": {
+    "name": "Audience Pulse",
+    "fictional": "All channels, programmes and figures are invented.",
+    "loading": "Loading…",
+    "unreachable": "The server cannot be reached.",
+    "retry": "Try again",
+    "language": "Language"
+  },
+  "login": {
+    "title": "Sign in",
+    "pitch": "See how your channels' audiences move, day by day.",
+    "email": "E-mail",
+    "passcode": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "invalid": "Wrong e-mail or password.",
+    "tooMany": "Too many attempts. Wait 15 minutes, then try again.",
+    "unavailable": "Sign-in is unavailable. Try again in a moment."
+  },
+  "header": {
+    "signOut": "Sign out",
+    "signOutFailed": "Sign-out failed. You are still signed in."
+  },
+  "home": {
+    "title": "Your channels",
+    "error": "Your channels could not be loaded.",
+    "empty": "No channel yet."
+  }
+}

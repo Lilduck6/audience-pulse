@@ -18,6 +18,16 @@ docker compose up -d --wait db       # the tests need PostgreSQL
 
 On Linux or macOS, replace `.venv/Scripts` with `.venv/bin`.
 
+Web app, from `web/` (Node 26):
+
+```bash
+npm ci
+npm run dev          # http://localhost:5173, proxies /api to the API on port 8000
+npm run lint && npm run typecheck && npm test && npm run build
+```
+
+TypeScript stays on 6.0 until `typescript-eslint` supports 7.
+
 ## Database
 
 Copy the values of `.env.example` into your environment (they are local only), then:
