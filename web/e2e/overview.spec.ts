@@ -21,7 +21,7 @@ async function tabTo(page: Page, target: Locator) {
   await expect(target).toBeFocused();
 }
 
-test("a shared link restores the same indicators in another tab", async ({ page, context }) => {
+test("a link restores the same indicators in another tab", async ({ page, context }) => {
   await signIn(page, "analyst@boreal.example");
   await page.getByRole("combobox", { name: "Channel", exact: true }).selectOption("azur");
   await expect(page).toHaveURL(/channel=azur/);
@@ -39,6 +39,8 @@ test("a foreign channel is removed from the URL and view", async ({ page }) => {
   await expect(page.getByTestId("kpis")).toBeVisible();
   await expect(page).not.toHaveURL(/channel=azur/);
   await expect(page.getByRole("option", { name: "Azur 1" })).toHaveCount(0);
+  // Nowhere else either: header, charts or their tables.
+  await expect(page.getByText("Azur 1")).toHaveCount(0);
 });
 
 test("login and overview pass automated accessibility checks", async ({ page }) => {

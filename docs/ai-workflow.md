@@ -1,6 +1,6 @@
 # How this project is built with an AI assistant
 
-Code is written with Claude Code in small merge requests. A person reads and merges each one,
+Code is written with an AI assistant, mostly Claude Code, in small merge requests. A person reads and merges each one,
 and must be able to explain it.
 
 ## Context given to the assistant
@@ -31,5 +31,9 @@ CI repeats the checks, because local hooks can be absent or switched off.
 - In a session that was moved to the project after it started, the project directory seen by
   hooks is still the first one, so the format hook does nothing there. Start sessions in the
   project folder.
+- A test with a stand-in for the chart library passed while the page was still wrong in a real
+  browser. Layout is checked by looking at the screen and by browser journeys.
+- `npx` downloaded a package that nobody had asked for. The instructions now say to use the
+  project's `npm` scripts.
 
 Defects found in generated code are listed in [ai-review-log.md](ai-review-log.md).
