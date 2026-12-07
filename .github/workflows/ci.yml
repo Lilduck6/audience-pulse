@@ -38,7 +38,19 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U pulse_owner -d pulse"
           --health-interval 3s --health-retries 20
+      mongo:
+        image: mongo:8
+        env:
+          # Throwaway database that lives only for this job.
+          MONGO_INITDB_ROOT_USERNAME: pulse_admin
+          MONGO_INITDB_ROOT_PASSWORD: pulse_mongo_ci_only # pragma: allowlist secret
+        ports:
+          - "27017:27017"
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
+          --health-interval 5s --health-timeout 10s --health-retries 20
     env:
+      MONGO_ADMIN_URL: mongodb://pulse_admin:pulse_mongo_ci_only@127.0.0.1:27017/?authSource=admin # pragma: allowlist secret
       DATABASE_URL: postgresql://pulse_owner:pulse_ci_only@127.0.0.1:5432/pulse # pragma: allowlist secret
       PULSE_APP_PASSWORD: pulse_app_ci_only # pragma: allowlist secret
     steps:

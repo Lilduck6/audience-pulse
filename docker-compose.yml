@@ -29,6 +29,37 @@ services:
       PULSE_DEMO_PASSWORD: ${PULSE_DEMO_PASSWORD:-}
     command: ["sh", "-ec", "alembic upgrade head && python -m pulse_data load --if-empty"]
 
+  # Alerts only. Nothing below depends on it: the rest of the application starts without it.
+  mongo:
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: pulse_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${PULSE_MONGO_ADMIN_PASSWORD:-pulse_mongo_local_dev_only} # local only, pragma: allowlist secret
+    ports:
+      - "127.0.0.1:${PULSE_MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # Creates one database and one account per organisation. Safe to run again.
+  # The maintenance commands run through this service too, hence the PostgreSQL address.
+  alerts-init:
+    build: *api-build
+    depends_on:
+      db: {condition: service_healthy}
+      mongo: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://pulse_owner:${POSTGRES_PASSWORD:-pulse_local_dev_only}@db:5432/pulse
+      MONGO_ADMIN_URL: mongodb://pulse_admin:${PULSE_MONGO_ADMIN_PASSWORD:-pulse_mongo_local_dev_only}@mongo:27017/?authSource=admin
+      PULSE_MONGO_PASSWORD_BOREAL: ${PULSE_MONGO_PASSWORD_BOREAL:-pulse_mongo_boreal_local_only} # local only, pragma: allowlist secret
+      PULSE_MONGO_PASSWORD_SEXTANT: ${PULSE_MONGO_PASSWORD_SEXTANT:-pulse_mongo_sextant_local_only} # local only, pragma: allowlist secret
+      PULSE_LOCAL_DEMO: ${PULSE_LOCAL_DEMO:-false}
+    command: ["python", "-m", "pulse_data", "setup-alerts"]
+
   api:
     build: *api-build
     depends_on:
@@ -75,3 +106,4 @@ networks:
         - subnet: 172.29.231.0/28
 volumes:
   db-data:
+  mongo-data:

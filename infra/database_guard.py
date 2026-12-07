@@ -3,8 +3,26 @@
 from collections.abc import Mapping
 
 from psycopg.conninfo import conninfo_to_dict
+from pymongo.uri_parser import parse_uri
 
 LOCAL_APP_PASSWORD = "pulse_app_local_dev_only"  # pragma: allowlist secret
+_LOCAL_MONGO_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
+def check_mongo_server(url: str, environ: Mapping[str, str]) -> None:
+    """Refuse to run the tests against a MongoDB server that is not local or CI's own.
+
+    The tests create and delete accounts and databases on the server.
+    """
+    hosts: set[str] = set()
+    # A "mongodb+srv" address names its real servers only after a DNS lookup: refused unread.
+    if url.startswith("mongodb://"):
+        hosts = {host for host, _port in parse_uri(url)["nodelist"]}
+    if hosts and hosts <= _LOCAL_MONGO_HOSTS:
+        return
+    if environ.get("CI") == "true" and hosts == {"mongo"}:
+        return
+    raise RuntimeError("Refusing to run the tests: the MongoDB server is not local")
 
 
 def app_password_for(conninfo: str, environ: Mapping[str, str]) -> str:
