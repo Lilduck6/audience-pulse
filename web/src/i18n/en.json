@@ -39,7 +39,13 @@
     "hoursSplit": "{{live}} live, {{replay}} replay",
     "empty": "No data for this period.",
     "emptyHint": "Choose other dates, or reset the filters.",
-    "error": "The figures could not be loaded."
+    "error": "The figures could not be loaded.",
+    "dailyTitle": "Average audience per day",
+    "dailyLabel": "Average audience per day, {{from}} to {{to}}",
+    "rankingTitle": "Average audience by channel",
+    "selected": "{{name}} (selected)",
+    "viewData": "View data",
+    "date": "Date"
   },
   "notFound": {
     "title": "This page does not exist",

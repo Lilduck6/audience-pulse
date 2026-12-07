@@ -1,15 +1,22 @@
 /** The pages of the application. */
+import { lazy, Suspense } from "react";
+import { useTranslation } from "react-i18next";
 import { Outlet, Route, Routes } from "react-router";
 
 import { LoginPage } from "../auth/LoginPage";
 import { RequireSession } from "../auth/RequireSession";
 import { useSession } from "../auth/session";
-import { OverviewPage } from "../features/overview/OverviewPage";
 import { Header } from "./Header";
 import { NotFoundPage } from "./NotFoundPage";
 
+// The charts are large: fetched once signed in, not by the sign-in page.
+const OverviewPage = lazy(async () => ({
+  default: (await import("../features/overview/OverviewPage")).OverviewPage,
+}));
+
 /** The frame around signed-in pages. */
 function Layout() {
+  const { t } = useTranslation();
   const { data: session } = useSession();
   if (!session) return null;
   return (
@@ -17,7 +24,9 @@ function Layout() {
       <Header session={session} />
       {/* Another user means a new page: nothing on screen survives from the previous one. */}
       <main className="page" key={session.email}>
-        <Outlet />
+        <Suspense fallback={<p role="status">{t("app.loading")}</p>}>
+          <Outlet />
+        </Suspense>
       </main>
     </>
   );
