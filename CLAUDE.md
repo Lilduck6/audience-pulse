@@ -8,6 +8,7 @@ Demonstration dashboard on **fictional** TV and replay audience data.
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.lock
 .venv/Scripts/python -m pip install --no-deps -e .
+git config core.hooksPath .githooks   # once per clone: blocks commits containing secrets
 .venv/Scripts/python -m pytest
 .venv/Scripts/ruff check .
 .venv/Scripts/ruff format .
@@ -23,7 +24,7 @@ On Linux or macOS, replace `.venv/Scripts` with `.venv/bin`.
 - Tests first: watch the test fail, then write the code.
 - Gitflow: `main`, `develop`, `feature/PULSE-<n>-<slug>`, `release/<version>`.
 - Conventional commits ending with the ticket key: `feat(api): ... (PULSE-3)`.
-- No secrets in the repository. Local-only default values are labelled as such.
+- No secrets in the repository. Local-only default values are labelled as such. A false positive is marked on its line with `# pragma: allowlist secret`, never by skipping the hook.
 - All channels, programmes and figures are invented. Never use a real broadcaster's name or brand.
 
 ## Reviewing generated code

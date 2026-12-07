@@ -1,0 +1,31 @@
+#!/bin/sh
+# Refuse a commit that would put a secret in Git history.
+# Enable once per clone: git config core.hooksPath .githooks
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+
+scanner=""
+for candidate in "$root/.venv/Scripts/detect-secrets-hook" "$root/.venv/bin/detect-secrets-hook"; do
+    if [ -x "$candidate" ]; then
+        scanner=$candidate
+        break
+    fi
+done
+if [ -z "$scanner" ]; then
+    scanner=$(command -v detect-secrets-hook || true)
+fi
+if [ -z "$scanner" ]; then
+    echo "pre-commit: detect-secrets is not installed, so nothing can be checked." >&2
+    echo "Install the development dependencies (see CLAUDE.md) and retry." >&2
+    exit 1
+fi
+
+# Scan what is staged, not what is in the working tree: the two can differ.
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git diff --cached --name-only --diff-filter=ACMR -z | git checkout-index -z --stdin --prefix="$snapshot/"
+
+cd "$snapshot"
+git -C "$root" diff --cached --name-only --diff-filter=ACMR -z |
+    xargs -0 "$scanner" --baseline "$root/.secrets.baseline"
