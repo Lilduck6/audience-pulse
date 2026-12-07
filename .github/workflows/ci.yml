@@ -12,6 +12,22 @@ permissions:
 jobs:
   python:
     runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:17
+        env:
+          # Throwaway database that lives only for this job.
+          POSTGRES_USER: pulse_owner
+          POSTGRES_PASSWORD: pulse_ci_only # pragma: allowlist secret
+          POSTGRES_DB: pulse
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -U pulse_owner -d pulse"
+          --health-interval 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://pulse_owner:pulse_ci_only@127.0.0.1:5432/pulse # pragma: allowlist secret
+      PULSE_APP_PASSWORD: pulse_app_ci_only # pragma: allowlist secret
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

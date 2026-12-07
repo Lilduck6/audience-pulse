@@ -7,7 +7,7 @@ name = "audience-pulse"
 version = "0.1.0"
 description = "Fictional TV and replay audience dashboard (demonstration project)"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["psycopg[binary]>=3.2", "alembic>=1.14"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13", "detect-secrets>=1.5"]
@@ -22,6 +22,7 @@ testpaths = ["data/tests", "infra/tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+src = ["data", "api"]
 extend-exclude = ["docs", "notes", ".superpowers"]
 
 [tool.ruff.lint]

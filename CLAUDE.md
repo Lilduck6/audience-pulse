@@ -9,6 +9,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.lock
 .venv/Scripts/python -m pip install --no-deps -e .
 git config core.hooksPath .githooks   # once per clone: blocks commits containing secrets
+docker compose up -d --wait db       # the tests need PostgreSQL
 .venv/Scripts/python -m pytest
 .venv/Scripts/ruff check .
 .venv/Scripts/ruff format .
@@ -16,6 +17,18 @@ git config core.hooksPath .githooks   # once per clone: blocks commits containin
 ```
 
 On Linux or macOS, replace `.venv/Scripts` with `.venv/bin`.
+
+## Database
+
+Copy the values of `.env.example` into your environment (they are local only), then:
+
+```bash
+.venv/Scripts/alembic upgrade head
+.venv/Scripts/python -m pulse_data load      # two years of fictional data
+```
+
+The tests create their own `pulse_test` database. They set the password of the `pulse_app`
+role from `PULSE_APP_PASSWORD` (default: the local value), which all databases share.
 
 ## Conventions
 
