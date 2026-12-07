@@ -36,8 +36,9 @@ A signed token (JWT) was rejected: revoking it needs a server-side list anyway.
 - The client address is only meaningful because the API trusts the proxy headers from our own
   proxy and no other: its address is fixed in `docker-compose.yml` and in `api/Dockerfile`.
   Changing one means changing the other.
-- The `app` tables have no row-level security: they are read before the organisation is known.
-  An SQL injection would expose password hashes. Queries are parameterised.
+- The authentication tables (`user_account`, `session`, `login_failure`) have no row-level
+  security: they are read before the organisation is known. An SQL injection would expose password
+  hashes. Queries are parameterised.
 - No self-service password change, no reset, no second factor. The owner changes a password by
   loading again with new values.
 - The check of the published example value stops that one known string, not weak passwords in

@@ -26,4 +26,5 @@ Only defects that really happened are recorded here.
 | 2026-12-07 | Removing a foreign channel from the URL had only a browser test | Final review by a second agent | Unit test added; checked to fail with the removal switched off |
 | 2026-12-07 | The documents said CI repeats the local checks, but the GitHub pipeline did not scan for secrets | Final review by a second agent | Job added (test added first, on both pipelines) |
 | 2026-12-07 | Comments and a decision record still described work as to be done, or settings that do not exist | Final review by a second agent | Text brought up to date |
-
+| 2026-12-07 | The application role could choose the identifier and creation date of a new alert rule: a chosen identifier would reveal that another organisation's rule exists | Isolation review by the `tenant-reviewer` agent | Insert granted on three columns only (tests added first) |
+| 2026-12-07 | The privilege tests did not see grants on single columns, so a column of a private table could have been opened without any test failing | Isolation review by the `tenant-reviewer` agent | A test lists every column grant of both schemas (written first) |

@@ -84,6 +84,7 @@ def test_market_total_and_load_dates_are_shared(app_conn: psycopg.Connection) ->
         "select * from gold.audience",
         "select * from gold.broadcast",
         "select * from gold.programme",
+        "select * from gold.simulated_incident",
         "create table gold.mine (x int)",
         "create table public.mine (x int)",
         "set role pulse_owner",
@@ -177,7 +178,7 @@ def test_migration_never_sends_the_password_in_clear(
     assert any("SCRAM-SHA-256$" in query for query in sent)
 
 
-def test_app_role_privileges_on_authentication_tables_are_exactly_these(
+def test_app_role_privileges_on_application_tables_are_exactly_these(
     owner_conn: psycopg.Connection,
 ) -> None:
     privileges = owner_conn.execute(
@@ -193,6 +194,8 @@ def test_app_role_privileges_on_authentication_tables_are_exactly_these(
         """
     ).fetchall()
     assert privileges == [
+        ("alert_rule", "DELETE"),
+        ("alert_rule", "SELECT"),
         ("login_failure", "DELETE"),
         ("login_failure", "INSERT"),
         ("login_failure", "SELECT"),
@@ -200,4 +203,27 @@ def test_app_role_privileges_on_authentication_tables_are_exactly_these(
         ("session", "INSERT"),
         ("session", "SELECT"),
         ("user_account", "SELECT"),
+    ]
+
+
+def test_app_role_column_privileges_are_exactly_these(owner_conn: psycopg.Connection) -> None:
+    """A grant on a column does not show as a table privilege: every such grant is listed here."""
+    privileges = owner_conn.execute(
+        """
+        select n.nspname || '.' || c.relname, a.attname, p.privilege
+        from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+        cross join unnest(array['SELECT','INSERT','UPDATE','REFERENCES']) as p(privilege)
+        where n.nspname in ('gold', 'app') and c.relkind in ('r', 'v', 'm', 'p')
+              and has_column_privilege('pulse_app', c.oid, a.attnum, p.privilege)
+              and not has_table_privilege('pulse_app', c.oid, p.privilege)
+        order by 1, 2, 3
+        """
+    ).fetchall()
+    assert privileges == [
+        ("app.alert_rule", "active", "UPDATE"),
+        ("app.alert_rule", "channel_id", "INSERT"),
+        ("app.alert_rule", "drop_percent", "INSERT"),
+        ("app.alert_rule", "org_id", "INSERT"),
     ]

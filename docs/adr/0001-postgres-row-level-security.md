@@ -11,8 +11,8 @@ one of them seeing the other's data. A filter in each query is easy to forget.
 
 - Every query filters on the organisation, **and** row-level security enforces it again in the
   database.
-- The API connects as `pulse_app`: it owns nothing, cannot bypass row-level security, and can
-  only read the tables it needs.
+- The API connects as `pulse_app`: it owns nothing, cannot bypass row-level security, and has
+  only the privileges it needs.
 - The current organisation is set with `set_config('app.org_id', ..., true)`, local to one
   transaction, so it cannot survive in a pooled connection. Without it, no row matches.
 - The tables the application reads (`daily_channel`, `daily_market`) are ordinary tables filled
@@ -20,6 +20,10 @@ one of them seeing the other's data. A filter in each query is easy to forget.
 - `daily_market` is readable by every organisation. It is the total of all eight channels.
   Two channels belong to nobody, so subtracting your own channels does not give you the other
   organisation's **exact** total.
+- Alert rules (`app.alert_rule`) are the first table the application writes organisation data to.
+  The same policy applies to writing. The application chooses only the organisation, channel and
+  threshold of a new rule, may update only its `active` column, and a foreign key on (channel,
+  organisation) refuses a rule on another organisation's channel.
 
 ## Known limit: the other organisation can be estimated
 
@@ -48,3 +52,4 @@ organisation is readable.
   policies and tests.
 - `daily_channel.org_id` repeats `channel.org_id`. The loader keeps them equal, and a test
   checks it. Changing a channel's owner requires reloading the aggregates.
+- A channel that has alert rules cannot change owner until those rules are deleted.
