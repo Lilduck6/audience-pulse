@@ -175,3 +175,29 @@ def test_migration_never_sends_the_password_in_clear(
     password = os.environ["PULSE_APP_PASSWORD"]
     assert not [query for query in sent if password in query]
     assert any("SCRAM-SHA-256$" in query for query in sent)
+
+
+def test_app_role_privileges_on_authentication_tables_are_exactly_these(
+    owner_conn: psycopg.Connection,
+) -> None:
+    privileges = owner_conn.execute(
+        """
+        select c.relname, p.privilege
+        from pg_class c
+        join pg_namespace n on n.oid = c.relnamespace
+        cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES',
+                                'TRIGGER']) as p(privilege)
+        where n.nspname = 'app' and c.relkind in ('r', 'v', 'm', 'p')
+              and has_table_privilege('pulse_app', c.oid, p.privilege)
+        order by 1, 2
+        """
+    ).fetchall()
+    assert privileges == [
+        ("login_failure", "DELETE"),
+        ("login_failure", "INSERT"),
+        ("login_failure", "SELECT"),
+        ("session", "DELETE"),
+        ("session", "INSERT"),
+        ("session", "SELECT"),
+        ("user_account", "SELECT"),
+    ]

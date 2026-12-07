@@ -1,13 +1,14 @@
 """Shared test fixtures: a throwaway PostgreSQL database, migrated once and emptied per test."""
 
 import os
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator
 
 import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
-from psycopg.conninfo import conninfo_to_dict, make_conninfo
+from infra.database_guard import app_password_for
+from psycopg.conninfo import make_conninfo
 
 # Local-only defaults matching docker-compose.yml; CI provides its own values.
 OWNER_URL = os.environ.get(
@@ -16,22 +17,6 @@ OWNER_URL = os.environ.get(
     "@127.0.0.1:5432/pulse",
 )
 TEST_DATABASE = "pulse_test"
-LOCAL_APP_PASSWORD = "pulse_app_local_dev_only"  # pragma: allowlist secret
-
-
-def app_password_for(conninfo: str, environ: Mapping[str, str]) -> str:
-    """Choose the application role's password for tests, or refuse to run.
-
-    The tests set this password on the whole server, so they only run against a local
-    server, or a throwaway CI database that brings its own password.
-    """
-    host = str(conninfo_to_dict(conninfo).get("host") or environ.get("PGHOST", ""))
-    password = environ.get("PULSE_APP_PASSWORD")
-    if host.strip("[]") in {"", "localhost", "127.0.0.1", "::1"}:
-        return password or LOCAL_APP_PASSWORD
-    if environ.get("CI") == "true" and host == "db" and password:
-        return password
-    raise RuntimeError(f"Refusing to run the tests: database host {host!r} is not local")
 
 
 @pytest.fixture(scope="session")

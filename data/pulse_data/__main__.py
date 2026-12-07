@@ -7,6 +7,7 @@ from datetime import date
 
 import psycopg
 
+from pulse_data.accounts import AccountPasswordsError, passwords_from_env, seed_demo_accounts
 from pulse_data.generate import DEFAULT_DAYS, DEFAULT_END
 from pulse_data.load import AlreadyLoadedError, load
 
@@ -32,15 +33,22 @@ def main(argv: list[str] | None = None) -> int:
         print("DATABASE_URL is not set (see .env.example).", file=sys.stderr)
         return 2
     try:
-        with psycopg.connect(url, autocommit=True) as conn:
+        passwords = passwords_from_env(os.environ)
+    except AccountPasswordsError as error:
+        print(error, file=sys.stderr)
+        return 2
+    with psycopg.connect(url, autocommit=True) as conn:
+        try:
             count = load(conn, end=options.end, days=options.days, reset=options.reset)
-    except AlreadyLoadedError:
-        if options.if_empty:
+            print(f"Loaded {count} broadcasts over {options.days} days ending {options.end}.")
+        except AlreadyLoadedError:
+            if not options.if_empty:
+                print("Data is already loaded. Use --reset to replace it.", file=sys.stderr)
+                return 1
             print("Data already loaded, nothing to do.")
-            return 0
-        print("Data is already loaded. Use --reset to replace it.", file=sys.stderr)
-        return 1
-    print(f"Loaded {count} broadcasts over {options.days} days ending {options.end}.")
+        if passwords:
+            seed_demo_accounts(conn, passwords)
+            print("Demonstration accounts are ready.")
     return 0
 
 
