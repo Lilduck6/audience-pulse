@@ -1,0 +1,17 @@
+**
+!requirements.lock
+!pyproject.toml
+!alembic.ini
+!api/
+!api/**
+!data/
+!data/**
+!web/
+!web/**
+web/node_modules
+web/dist
+web/test-results
+**/__pycache__
+**/*.egg-info
+**/.env*
+**/.npm

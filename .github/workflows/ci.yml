@@ -41,6 +41,7 @@ jobs:
       - run: ruff format --check .
       - run: mypy data api
       - run: pytest
+      - run: pip install pip-audit && pip-audit -r requirements.lock
 
   web:
     runs-on: ubuntu-latest
@@ -55,7 +56,23 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose --env-file .env.example build api web
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose up -d --build web
+      - run: docker compose run --build --rm e2e

@@ -14,7 +14,7 @@ import { KpiCards } from "./KpiCards";
 export function OverviewPage() {
   const { t, i18n } = useTranslation();
   const meta = useMeta();
-  const [filters, setFilters] = useFilters(meta.data?.channels.map((c) => c.id) ?? []);
+  const [filters, setFilters] = useFilters(meta.data?.channels.map((c) => c.id) ?? [], meta.isSuccess);
   const overview = useOverview(filters, meta.isSuccess);
   const data = overview.data;
   const language = i18n.resolvedLanguage ?? "en";
