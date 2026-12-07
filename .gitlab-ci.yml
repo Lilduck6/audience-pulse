@@ -25,6 +25,16 @@ secrets:
 
 python:
   stage: test
+  services:
+    - name: postgres:17
+      alias: db
+  variables:
+    # Throwaway database that lives only for this job.
+    POSTGRES_USER: pulse_owner
+    POSTGRES_PASSWORD: pulse_ci_only # pragma: allowlist secret
+    POSTGRES_DB: pulse
+    DATABASE_URL: postgresql://pulse_owner:pulse_ci_only@db:5432/pulse # pragma: allowlist secret
+    PULSE_APP_PASSWORD: pulse_app_ci_only # pragma: allowlist secret
   script:
     - pip install -r requirements.lock
     - pip install --no-deps -e .
