@@ -12,7 +12,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from pulse_api import auth
+from pulse_api import auth, overview
 from pulse_api.config import Settings
 from pulse_api.db import Database
 
@@ -42,6 +42,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.database = database
     app.state.settings = settings
     app.include_router(auth.router)
+    app.include_router(overview.router)
 
     @app.get("/api/v1/health")
     def health() -> dict[str, str]:

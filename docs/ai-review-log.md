@@ -14,3 +14,4 @@ Only defects that really happened are recorded here.
 | 2026-12-07 | Changing a password left the existing sessions of that account valid | Isolation review by the `tenant-reviewer` agent | Delete the account's sessions when its password, organisation or role changes (test added first) |
 | 2026-12-07 | Signing in again left the previous session valid although the browser had dropped its cookie | Isolation review by the `tenant-reviewer` agent | Delete the previous session at sign-in (test added first) |
 | 2026-12-07 | The session cookie could be overwritten by one set from a sibling subdomain | Isolation review by the `tenant-reviewer` agent | `__Host-` prefix over HTTPS (test added first) |
+| 2026-12-07 | The overview tests would still have passed with an unsorted ranking, a share averaged day by day, or figures rounded down | Review by the `tenant-reviewer` agent | Three tests added; each one checked to fail when the code is broken on purpose |
