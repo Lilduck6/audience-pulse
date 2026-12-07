@@ -1,11 +1,12 @@
 /** The pages of the application. */
-import { Navigate, Outlet, Route, Routes } from "react-router";
+import { Outlet, Route, Routes } from "react-router";
 
 import { LoginPage } from "../auth/LoginPage";
 import { RequireSession } from "../auth/RequireSession";
 import { useSession } from "../auth/session";
+import { OverviewPage } from "../features/overview/OverviewPage";
 import { Header } from "./Header";
-import { HomePage } from "./HomePage";
+import { NotFoundPage } from "./NotFoundPage";
 
 /** The frame around signed-in pages. */
 function Layout() {
@@ -29,8 +30,8 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireSession />}>
         <Route element={<Layout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="/" element={<OverviewPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
     </Routes>
