@@ -33,6 +33,7 @@ web:
   script:
     - cd web
     - npm ci --cache .npm
+    - npm audit --audit-level=high
     - npm run lint
     - npm run typecheck
     - npm test
@@ -57,3 +58,34 @@ python:
     - ruff format --check .
     - mypy data api
     - pytest
+
+audit-python:
+  stage: test
+  script:
+    - pip install pip-audit
+    - pip-audit -r requirements.lock
+
+.docker:
+  image: docker:cli
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: /certs
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: /certs/client
+  before_script:
+    - cp .env.example .env
+
+build:
+  extends: .docker
+  stage: build
+  script:
+    - docker compose build api web
+
+e2e:
+  extends: .docker
+  stage: e2e
+  script:
+    - docker compose up -d --build web
+    - docker compose run --build --rm e2e

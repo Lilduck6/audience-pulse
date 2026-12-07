@@ -34,11 +34,11 @@ export function LoginPage() {
 
   return (
     <div className="login">
-      <section className="login-intro">
+      <header className="login-intro">
         <p className="brand">{t("app.name")}</p>
         <p className="login-pitch">{t("login.pitch")}</p>
         <p className="login-fictional">{t("app.fictional")}</p>
-      </section>
+      </header>
       <main className="login-main">
         <LanguageSwitch />
         <form className="login-form" onSubmit={submit}>

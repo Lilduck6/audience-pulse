@@ -1,18 +1,28 @@
 /** Read and change the filters held by the address bar. */
+import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
 import { type Filters, parseFilters, toSearchParams } from "./filters";
 
-/** The current filters and a way to change some of them. `channelIds` is empty until known. */
+/** Discard a foreign channel only after the organisation's channels are known. */
 export function useFilters(
   channelIds: readonly string[],
+  channelsLoaded = channelIds.length > 0,
 ): [Filters, (patch: Partial<Filters>) => void] {
   const [params, setParams] = useSearchParams();
+  const channel = params.get("channel");
+  const invalidChannel = channelsLoaded && channel !== null && !channelIds.includes(channel);
+  useEffect(() => {
+    if (invalidChannel) {
+      const next = new URLSearchParams(params);
+      next.delete("channel");
+      setParams(next, { replace: true });
+    }
+  }, [invalidChannel, params, setParams]);
 
   const update = (patch: Partial<Filters>) => {
     setParams((current) => {
-      // Without the list we cannot judge the channel, so we must not erase it.
-      const known = channelIds.length > 0 ? channelIds : current.getAll("channel").slice(0, 1);
+      const known = channelsLoaded ? channelIds : current.getAll("channel").slice(0, 1);
       return toSearchParams({ ...parseFilters(current, known), ...patch });
     });
   };

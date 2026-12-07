@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pulse_local_dev_only} # local only, pragma: allowlist secret
       POSTGRES_DB: pulse
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${PULSE_DB_PORT:-5432}:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:
@@ -16,5 +16,62 @@ services:
       timeout: 3s
       retries: 20
 
+  init:
+    build: &api-build
+      context: .
+      dockerfile: api/Dockerfile
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://pulse_owner:${POSTGRES_PASSWORD:-pulse_local_dev_only}@db:5432/pulse
+      PULSE_APP_PASSWORD: ${PULSE_APP_PASSWORD:-pulse_app_local_dev_only} # local only, pragma: allowlist secret
+      PULSE_LOCAL_DEMO: ${PULSE_LOCAL_DEMO:-false}
+      PULSE_DEMO_PASSWORD: ${PULSE_DEMO_PASSWORD:-}
+    command: ["sh", "-ec", "alembic upgrade head && python -m pulse_data load --if-empty"]
+
+  api:
+    build: *api-build
+    depends_on:
+      init: {condition: service_completed_successfully}
+    networks: [default, frontend]
+    environment:
+      API_DATABASE_URL: postgresql://pulse_app:${PULSE_APP_PASSWORD:-pulse_app_local_dev_only}@db:5432/pulse
+      PULSE_COOKIE_SECURE: ${PULSE_COOKIE_SECURE:-true}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    depends_on:
+      api: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks:
+      frontend:
+        ipv4_address: 172.29.231.3
+
+  e2e:
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      target: browser-tests
+    networks: [frontend]
+    environment:
+      PULSE_WEB_URL: http://web:8080
+      PULSE_DEMO_PASSWORD: ${PULSE_DEMO_PASSWORD:-}
+    depends_on:
+      web: {condition: service_started}
+
+networks:
+  frontend:
+    ipam:
+      config:
+        - subnet: 172.29.231.0/28
 volumes:
   db-data:
