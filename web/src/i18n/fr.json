@@ -1,0 +1,30 @@
+{
+  "app": {
+    "name": "Audience Pulse",
+    "fictional": "Chaînes, programmes et chiffres sont tous inventés.",
+    "loading": "Chargement…",
+    "unreachable": "Le serveur est injoignable.",
+    "retry": "Réessayer",
+    "language": "Langue"
+  },
+  "login": {
+    "title": "Connexion",
+    "pitch": "Suivez l'audience de vos chaînes, jour après jour.",
+    "email": "Adresse e-mail",
+    "passcode": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "invalid": "E-mail ou mot de passe incorrect.",
+    "tooMany": "Trop d'essais. Attendez 15 minutes, puis recommencez.",
+    "unavailable": "La connexion est indisponible. Réessayez dans un instant."
+  },
+  "header": {
+    "signOut": "Se déconnecter",
+    "signOutFailed": "La déconnexion a échoué. Vous êtes toujours connecté."
+  },
+  "home": {
+    "title": "Vos chaînes",
+    "error": "Vos chaînes n'ont pas pu être chargées.",
+    "empty": "Aucune chaîne pour l'instant."
+  }
+}

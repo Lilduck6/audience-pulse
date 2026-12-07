@@ -1,6 +1,6 @@
 # 0001: Audience overview
 
-Status: in progress. The API serves the figures (PULSE-6); there is no screen yet.
+Status: in progress. The API serves the figures (PULSE-6) and the web app handles sign-in and the URL filters (PULSE-7); the figures are not on screen yet.
 
 As a programming manager of a client organisation, I want to see how the audience of my
 channels evolves over a period, so that I can prepare decisions on the schedule.
