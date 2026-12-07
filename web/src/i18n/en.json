@@ -22,9 +22,27 @@
     "signOut": "Sign out",
     "signOutFailed": "Sign-out failed. You are still signed in."
   },
-  "home": {
-    "title": "Your channels",
-    "error": "Your channels could not be loaded.",
-    "empty": "No channel yet."
+  "overview": {
+    "title": "Audience overview",
+    "filters": "Period and channel",
+    "from": "From",
+    "to": "To",
+    "channel": "Channel",
+    "allChannels": "All my channels",
+    "reset": "Reset",
+    "averageAudience": "Average audience",
+    "averageAudienceHint": "Viewers at any minute, live",
+    "marketShare": "Audience share",
+    "shareHint": "Of all live viewing",
+    "shareNeedsChannel": "Select a channel to see its share.",
+    "hoursViewed": "Hours viewed",
+    "hoursSplit": "{{live}} live, {{replay}} replay",
+    "empty": "No data for this period.",
+    "emptyHint": "Choose other dates, or reset the filters.",
+    "error": "The figures could not be loaded."
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "back": "Back to the overview"
   }
 }

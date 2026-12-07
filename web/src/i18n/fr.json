@@ -22,9 +22,27 @@
     "signOut": "Se déconnecter",
     "signOutFailed": "La déconnexion a échoué. Vous êtes toujours connecté."
   },
-  "home": {
-    "title": "Vos chaînes",
-    "error": "Vos chaînes n'ont pas pu être chargées.",
-    "empty": "Aucune chaîne pour l'instant."
+  "overview": {
+    "title": "Vue d'ensemble des audiences",
+    "filters": "Période et chaîne",
+    "from": "Du",
+    "to": "Au",
+    "channel": "Chaîne",
+    "allChannels": "Toutes mes chaînes",
+    "reset": "Réinitialiser",
+    "averageAudience": "Audience moyenne",
+    "averageAudienceHint": "Personnes devant l'écran à chaque minute, en direct",
+    "marketShare": "Part d'audience",
+    "shareHint": "De tout le temps regardé en direct",
+    "shareNeedsChannel": "Choisissez une chaîne pour voir sa part.",
+    "hoursViewed": "Heures vues",
+    "hoursSplit": "{{live}} en direct, {{replay}} en replay",
+    "empty": "Aucune donnée sur cette période.",
+    "emptyHint": "Choisissez d'autres dates, ou réinitialisez les filtres.",
+    "error": "Les chiffres n'ont pas pu être chargés."
+  },
+  "notFound": {
+    "title": "Cette page n'existe pas",
+    "back": "Retour à la vue d'ensemble"
   }
 }
