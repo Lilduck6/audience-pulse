@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hook=\"$CLAUDE_PROJECT_DIR/.claude/hooks/format.py\"; [ ! -f \"$hook\" ] || python \"$hook\""
+          }
+        ]
+      }
+    ]
+  }
+}
