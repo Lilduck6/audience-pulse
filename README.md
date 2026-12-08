@@ -15,6 +15,8 @@ organisations share it, and neither can see the other's channels.
 - Three indicators over a chosen period and channel, a daily audience curve and a ranking of
   the organisation's channels. Their exact meaning is in [docs/metrics.md](docs/metrics.md).
 - Each chart has a table giving the same values.
+- Alerts when a channel's audience drops against its usual level, with rules set by the
+  organisation's administrator ([how a drop is measured](docs/metrics.md)).
 - The period and channel are in the address, so a link restores the same view.
 
 It runs on one computer. It is not hosted online ([why](docs/adr/0004-hosting.md)).
@@ -26,6 +28,7 @@ You need Docker with Compose v2. From a fresh clone:
 ```bash
 cp .env.example .env
 docker compose up -d --build web
+docker compose run --rm --build alerts-init    # audience alerts, kept in MongoDB
 ```
 
 The first start creates the schema and loads two years of fictional data. Then open
@@ -35,6 +38,20 @@ are for your own computer only.
 
 `docker compose down` stops it and keeps the data. Keeping it running, backups and restore are
 in [docs/operations.md](docs/operations.md).
+
+### Try an alert
+
+Sign in as `admin@boreal.example` and create a rule on the Alerts page (for example Azur 1,
+25 %). Alerts are raised when new days of data are added. This adds one day with a **simulated
+incident**, a 40 % drop on that channel:
+
+```bash
+docker compose run --rm alerts-init python -m pulse_data advance --to 2026-12-01 --incident azur:2026-12-01:40
+```
+
+It adds data for good: back up first anything you want to keep as it is
+([docs/operations.md](docs/operations.md)). Without `alerts-init`, the rest of the application
+works and the Alerts page says it cannot load.
 
 ## How it is built
 
@@ -69,6 +86,10 @@ With the application running:
 ```bash
 docker compose run --rm --build e2e    # browser journeys, with automated accessibility checks
 ```
+
+These journeys only read. The alert journeys write rules and add days, so they are skipped
+unless `PULSE_E2E_WRITE` is set: CI plays them in order on a stack that is thrown away (see
+`.gitlab-ci.yml`). Do not set it on data you want to keep.
 
 For the Python and web tests, with Python 3.12 and Node 26:
 

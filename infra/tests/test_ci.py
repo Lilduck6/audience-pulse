@@ -52,6 +52,29 @@ def test_pipeline_gives_the_tests_a_mongodb_server(pipeline: str) -> None:
     assert "MONGO_ADMIN_URL" in text
 
 
+def _browser_commands(pipeline: str) -> list[str]:
+    """Return the shell commands of the browser journeys job, in order."""
+    parsed = yaml.safe_load((ROOT / pipeline).read_text(encoding="utf-8"))
+    if "jobs" in parsed:
+        return [step["run"] for step in parsed["jobs"]["e2e"]["steps"] if "run" in step]
+    return list(parsed["e2e"]["script"])
+
+
+@pytest.mark.parametrize("pipeline", PIPELINES)
+def test_pipeline_plays_the_alert_journeys_in_order(pipeline: str) -> None:
+    """The first run has no MongoDB; each write journey needs what the step before it made."""
+    commands = [c for c in _browser_commands(pipeline) if c.startswith("docker compose")]
+    assert commands == [
+        "docker compose up -d --build web",
+        "docker compose run --build --rm e2e",
+        "docker compose run --build --rm alerts-init",
+        "docker compose run --rm -e PULSE_E2E_WRITE=rules e2e",
+        "docker compose run --rm alerts-init python -m pulse_data advance "
+        "--to 2026-12-01 --incident azur:2026-12-01:40",
+        "docker compose run --rm -e PULSE_E2E_WRITE=results e2e",
+    ]
+
+
 @pytest.mark.parametrize("pipeline", PIPELINES)
 def test_pipeline_scans_tracked_files_for_secrets(pipeline: str) -> None:
     """A pipeline without the scan would let a secret through when the local hook is absent."""

@@ -34,8 +34,13 @@ Browser journeys, on the whole stack (copy `.env.example` to `.env` first):
 
 ```bash
 docker compose up -d --build web          # http://127.0.0.1:8080
-docker compose run --rm --build e2e
+docker compose run --rm --build alerts-init    # MongoDB databases and accounts for alerts
+docker compose run --rm --build e2e       # read-only journeys
 ```
+
+The alert journeys write data and are skipped unless `PULSE_E2E_WRITE` is `rules` or `results`.
+Play them only on a stack you throw away, in the order of `.gitlab-ci.yml`. Never run them, or
+`python -m pulse_data advance`, on an installation whose data is kept.
 
 ## Database
 
