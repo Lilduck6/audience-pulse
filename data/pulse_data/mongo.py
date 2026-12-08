@@ -1,16 +1,18 @@
-"""MongoDB preparation: one database, one role and one account per organisation."""
+"""MongoDB administration: one database, role and account per organisation, and alerts."""
 
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from pymongo import ASCENDING, MongoClient
+from pymongo import ASCENDING, MongoClient, UpdateOne
 from pymongo.database import Database
 from pymongo.errors import PyMongoError
 
 from pulse_data.accounts import MINIMUM_PASSWORD_LENGTH
+from pulse_data.alerts import Alert
 from pulse_data.tenants import ORGANISATIONS
 
 ALERTS = "alerts"
@@ -84,6 +86,22 @@ def _reported() -> Iterator[None]:
         ) from error
 
 
+def _document(alert: Alert, created_at: datetime) -> dict[str, Any]:
+    """Describe an alert as it is stored."""
+    return {
+        "org_id": alert.org_id,
+        "rule_id": alert.rule_id,
+        "date": alert.day.isoformat(),
+        "channel_id": alert.channel_id,
+        "channel_name": alert.channel_name,
+        "drop_percent": alert.drop_percent,
+        "average_audience": alert.average_audience,
+        "reference_audience": alert.reference_audience,
+        "drop": alert.drop,
+        "created_at": created_at,
+    }
+
+
 class AlertsAdmin:
     """Administrator access to the alert databases. The API never receives it."""
 
@@ -126,6 +144,29 @@ class AlertsAdmin:
                 database[JOURNAL].create_index([("at", ASCENDING)])
                 self._save_role(database)
                 self._save_user(database, password)
+
+    def save_alerts(self, org_id: str, alerts: Sequence[Alert]) -> int:
+        """Write the alerts not already there, one per rule and day; return how many."""
+        if any(alert.org_id != org_id for alert in alerts):
+            raise ValueError("An alert can only be written to its own organisation's database.")
+        if not alerts:
+            return 0
+        now = datetime.now(UTC)
+        writes = [
+            UpdateOne(
+                {"rule_id": alert.rule_id, "date": alert.day.isoformat()},
+                {"$setOnInsert": _document(alert, now)},
+                upsert=True,
+            )
+            for alert in alerts
+        ]
+        with _reported():
+            return self.database(org_id)[ALERTS].bulk_write(writes).upserted_count
+
+    def clear_alerts(self, org_id: str) -> None:
+        """Remove the organisation's alerts; its journal stays."""
+        with _reported():
+            self.database(org_id)[ALERTS].delete_many({})
 
     def close(self) -> None:
         """Close the connections."""
