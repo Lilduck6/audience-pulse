@@ -7,7 +7,8 @@ organisations share it, and neither can see the other's channels.
 
 ![Overview of one organisation: three indicators, the daily curve and the channel ranking](docs/screenshots/overview.jpg)
 
-[Watch the demo](docs/demo/audience-pulse-fr.mp4) (33 seconds, French captions, MP4).
+[Watch the demo](docs/demo/audience-pulse-fr.mp4) (33 seconds, French captions, MP4), and
+[the alerts](docs/demo/audience-pulse-alerts-fr.mp4) (45 seconds, with a simulated drop).
 
 ## What it does
 
