@@ -1,6 +1,13 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 
-import { formatCompact, formatDay, formatInt, formatPercent, formatTick } from "./format";
+import {
+  formatCompact,
+  formatDateTime,
+  formatDay,
+  formatInt,
+  formatPercent,
+  formatTick,
+} from "./format";
 
 describe("formatting", () => {
   const zone = process.env.TZ;
@@ -15,6 +22,12 @@ describe("formatting", () => {
   test("writes a day as that day in any time zone", () => {
     expect(formatDay("2026-11-01", "fr")).toBe("1 nov. 2026");
     expect(formatDay("2026-11-01", "en")).toBe("1 Nov 2026");
+  });
+
+  test("writes an instant in the reader's own time zone", () => {
+    // 18:02 in Greenwich is 10:02 in Los Angeles.
+    expect(formatDateTime("2026-12-07T18:02:00Z", "en")).toMatch(/^7 Dec 2026\D+10:02$/);
+    expect(formatDateTime("2026-12-07T18:02:00Z", "fr")).toMatch(/^7 déc\. 2026\D+10:02$/);
   });
 
   test("groups thousands the way each language does", () => {

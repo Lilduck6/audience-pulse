@@ -14,6 +14,34 @@ export type Meta = {
   last_loaded_at: string | null;
 };
 
+export type Alert = {
+  rule_id: string;
+  date: string;
+  channel_id: string;
+  channel_name: string;
+  drop_percent: number;
+  average_audience: number;
+  reference_audience: number;
+  drop: number;
+};
+
+export type Rule = {
+  id: string;
+  channel_id: string;
+  channel_name: string;
+  drop_percent: number;
+  active: boolean;
+};
+
+export type JournalEntry = {
+  at: string;
+  actor: string;
+  action: "created" | "activated" | "deactivated" | "deleted";
+  channel_id: string;
+  channel_name: string;
+  drop_percent: number;
+};
+
 export type Kpis = {
   average_audience: number;
   market_share: number | null;
