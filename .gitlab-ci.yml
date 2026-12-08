@@ -49,13 +49,15 @@ python:
   variables:
     # Throwaway databases that live only for this job.
     MONGO_INITDB_ROOT_USERNAME: pulse_admin
-    MONGO_INITDB_ROOT_PASSWORD: pulse_mongo_ci_only # pragma: allowlist secret
-    MONGO_ADMIN_URL: mongodb://pulse_admin:pulse_mongo_ci_only@mongo:27017/?authSource=admin # pragma: allowlist secret
+    # Made from the run number: these databases live only for this job and nothing
+    # outside it can reach them. Never do this for a database that is kept.
+    MONGO_INITDB_ROOT_PASSWORD: ci-mongo-$CI_PIPELINE_ID # pragma: allowlist secret
+    MONGO_ADMIN_URL: mongodb://pulse_admin:ci-mongo-$CI_PIPELINE_ID@mongo:27017/?authSource=admin
     POSTGRES_USER: pulse_owner
-    POSTGRES_PASSWORD: pulse_ci_only # pragma: allowlist secret
+    POSTGRES_PASSWORD: ci-db-$CI_PIPELINE_ID # pragma: allowlist secret
     POSTGRES_DB: pulse
-    DATABASE_URL: postgresql://pulse_owner:pulse_ci_only@db:5432/pulse # pragma: allowlist secret
-    PULSE_APP_PASSWORD: pulse_app_ci_only # pragma: allowlist secret
+    DATABASE_URL: postgresql://pulse_owner:ci-db-$CI_PIPELINE_ID@db:5432/pulse
+    PULSE_APP_PASSWORD: ci-app-$CI_PIPELINE_ID # pragma: allowlist secret
   script:
     - pip install -r requirements.lock
     - pip install --no-deps -e .
