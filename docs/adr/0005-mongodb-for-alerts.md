@@ -36,8 +36,9 @@ MongoDB has no equivalent of PostgreSQL row-level security, so keeping organisat
 - It suits a few organisations, not thousands.
 - The preparation sends the account passwords to MongoDB over the Docker network without TLS, as
   is the application's traffic. This is for one computer, not for a network shared with others.
-- The history line is written before PostgreSQL commits the rule. If that commit failed, the line
-  would describe a change that did not happen. It is never the other way round.
+- The history line is written before PostgreSQL commits the rule. If that commit failed, or if
+  MongoDB added the line but did not answer in time, the line would describe a change that did
+  not happen. A change is never saved without its line.
 - One rule change at a time per organisation, so that an outage cannot use up the PostgreSQL
   connections of the others. The queue belongs to one API process; several would each have one.
 - Two databases to back up, and nothing keeps the two copies in step

@@ -85,13 +85,18 @@ counts='for (const org of ["boreal", "sextant"]) for (const prefix of ["pulse_",
   print(prefix + org, d.alerts.countDocuments(), d.rule_journal.countDocuments(),
         d.alerts.getIndexes().length, d.rule_journal.getIndexes().length);
 }'
-docker exec "$mongo" bash -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" \
-  -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "$1"' bash "$counts"
+login='db.getSiblingDB("admin").auth(process.env.MONGO_INITDB_ROOT_USERNAME, process.env.MONGO_INITDB_ROOT_PASSWORD);'
+docker exec "$mongo" mongosh --quiet --eval "$login $counts"
 ```
 
 Each line gives the alerts, history lines and indexes of one database: the
-restored copy must show the same numbers as its source. Run again, `mongorestore`
-reports duplicates into an existing `rehearsal_` database: remove it first.
+restored copy must show the same numbers as its source. Then remove the two copies,
+which would otherwise stay on the server and collide with the next rehearsal:
+
+```sh
+drop='for (const org of ["boreal", "sextant"]) db.getSiblingDB("rehearsal_" + org).dropDatabase();'
+docker exec "$mongo" mongosh --quiet --eval "$login $drop"
+```
 
 Rehearsed on a throwaway stack holding one rule change and one alert: 1 and 1
 document for Boréal, none for Sextant, two indexes on each collection, the same
@@ -100,8 +105,8 @@ before and after. Recovery into an empty server has not been rehearsed; run
 
 ## Update an installation from 0.1.0
 
-Back up as above and note the four PostgreSQL numbers. Then, without changing
-`.env`:
+Back up PostgreSQL as above (0.1.0 has no MongoDB) and note the four PostgreSQL
+numbers. Then, without changing `.env`:
 
 ```sh
 docker compose -f docker-compose.yml -f infra/docker-compose.demo.yml up -d --build web

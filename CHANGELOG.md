@@ -10,7 +10,9 @@ Audience alerts.
 - Alerts page in French and English, with a link to the day in the overview.
 - The overview keeps working when MongoDB is down.
 - Browser journeys for the alerts, and backup and update instructions.
-- Fixed: a badly written database address no longer prints the password in an error message.
+- Fixed: with a badly written database address, the `load` and `advance` commands no longer
+  print the password in their error message. The migration and the API still pass the
+  driver's message to their logs.
 - Fixed: no password is written in the CI files any more.
 
 Updating from 0.1.0 keeps the data: see [docs/operations.md](docs/operations.md).
