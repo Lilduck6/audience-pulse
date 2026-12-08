@@ -35,5 +35,11 @@ CI repeats the checks, because local hooks can be absent or switched off.
   browser. Layout is checked by looking at the screen and by browser journeys.
 - `npx` downloaded a package that nobody had asked for. The instructions now say to use the
   project's `npm` scripts.
+- The commit hook looks for its scanner inside the checkout: a second Git worktree without its
+  own `.venv` needs a relay script.
+- Two assistant sessions worked on the same repository at the same time. Each wrote in its own
+  worktree, and each had to read `develop` again before pushing.
+- Building the images again downloads packages, which needs a person's agreement. The browser
+  journeys were played locally with older images and the current code mounted; CI builds them.
 
 Defects found in generated code are listed in [ai-review-log.md](ai-review-log.md).
