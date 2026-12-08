@@ -3,7 +3,7 @@
 import datetime as dt
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt
 
 Role = Literal["admin", "analyst"]
 
@@ -71,6 +71,58 @@ class RankingEntry(BaseModel):
     name: str
     average_audience: int
     market_share: float | None
+
+
+class Alert(BaseModel):
+    """A day on which a channel fell further than one of the rules allows."""
+
+    rule_id: str
+    date: dt.date
+    channel_id: str
+    channel_name: str
+    drop_percent: int
+    average_audience: int
+    reference_audience: int
+    drop: float
+
+
+class Rule(BaseModel):
+    """An alert rule."""
+
+    id: str
+    channel_id: str
+    channel_name: str
+    drop_percent: int
+    active: bool
+
+
+class RuleCreate(BaseModel):
+    """A new rule. The organisation is never part of it: it comes from the session."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # A NUL character cannot be sent to PostgreSQL.
+    channel: str = Field(min_length=1, max_length=64, pattern=r"^[^\x00]+$")
+    drop_percent: StrictInt = Field(ge=1, le=90)
+
+
+class RuleChange(BaseModel):
+    """The only thing that can change in a rule."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    active: StrictBool
+
+
+class JournalEntry(BaseModel):
+    """One change made to a rule."""
+
+    at: dt.datetime
+    actor: str
+    action: Literal["created", "activated", "deactivated", "deleted"]
+    channel_id: str
+    channel_name: str
+    drop_percent: int
 
 
 class Overview(BaseModel):

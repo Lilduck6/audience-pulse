@@ -68,6 +68,9 @@ services:
     environment:
       API_DATABASE_URL: postgresql://pulse_app:${PULSE_APP_PASSWORD:-pulse_app_local_dev_only}@db:5432/pulse
       PULSE_COOKIE_SECURE: ${PULSE_COOKIE_SECURE:-true}
+      # One account per organisation, never the administrator. The API starts without MongoDB.
+      API_MONGO_URL_BOREAL: mongodb://pulse_api:${PULSE_MONGO_PASSWORD_BOREAL:-pulse_mongo_boreal_local_only}@mongo:27017/pulse_boreal
+      API_MONGO_URL_SEXTANT: mongodb://pulse_api:${PULSE_MONGO_PASSWORD_SEXTANT:-pulse_mongo_sextant_local_only}@mongo:27017/pulse_sextant
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=2)"]
       interval: 3s

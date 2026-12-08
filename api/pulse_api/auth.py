@@ -66,6 +66,24 @@ def require_csrf(request: Request, user: SignedIn) -> CurrentUser:
     return user
 
 
+def require_admin(user: SignedIn) -> CurrentUser:
+    """For routes of the rules and their history: the role is checked on the server."""
+    if user.role != "admin":
+        raise HTTPException(403, "forbidden")
+    return user
+
+
+AdminUser = Annotated[CurrentUser, Depends(require_admin)]
+
+
+def require_admin_write(request: Request, user: AdminUser) -> CurrentUser:
+    """For routes that change a rule: an administrator, with the CSRF token."""
+    return require_csrf(request, user)
+
+
+AdminWriter = Annotated[CurrentUser, Depends(require_admin_write)]
+
+
 def _session_info(database: Database, user: CurrentUser) -> SessionInfo:
     """Describe the user, reading the organisation's name as that organisation."""
     with database.org_transaction(user.org_id) as conn:

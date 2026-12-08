@@ -123,8 +123,8 @@ def mongo_urls(
     """Address of the application account, by organisation."""
     [(host, port)] = parse_uri(mongo_admin_url)["nodelist"]
     server = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+    # The database in the path is the one used, and the one that holds the account.
     return {
-        org_id: f"mongodb://{API_USER}:{password}@{server}/"
-        f"?authSource={alerts_admin.database(org_id).name}"
+        org_id: f"mongodb://{API_USER}:{password}@{server}/{alerts_admin.database(org_id).name}"
         for org_id, password in mongo_passwords.items()
     }
