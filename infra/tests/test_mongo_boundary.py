@@ -7,7 +7,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGES = ("api/pulse_api", "data/pulse_data")
-ALLOWED = {"data/pulse_data/mongo.py"}
+ALLOWED = {"data/pulse_data/mongo.py", "api/pulse_api/alert_store.py"}
 ALERT_SERVICES = {"mongo", "alerts-init"}
 
 
@@ -54,6 +54,16 @@ def test_only_the_alert_services_receive_the_administrator() -> None:
         )
     }
     assert holders == ALERT_SERVICES
+
+
+def test_the_api_receives_one_application_account_per_organisation() -> None:
+    environment = _services()["api"]["environment"]
+    addresses = {k: v for k, v in environment.items() if k.startswith("API_MONGO_URL_")}
+    assert set(addresses) == {"API_MONGO_URL_BOREAL", "API_MONGO_URL_SEXTANT"}
+    for key, address in addresses.items():
+        organisation = key.removeprefix("API_MONGO_URL_").lower()
+        assert address.startswith("mongodb://pulse_api:"), key
+        assert address.endswith(f"@mongo:27017/pulse_{organisation}"), key
 
 
 def test_the_application_starts_without_mongodb() -> None:

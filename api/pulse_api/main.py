@@ -12,7 +12,8 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from pulse_api import auth, overview
+from pulse_api import alerts, auth, overview
+from pulse_api.alert_store import AlertStore, AlertStoreUnavailable
 from pulse_api.config import Settings
 from pulse_api.db import Database
 
@@ -22,6 +23,7 @@ _LOG = logging.getLogger("pulse_api")
 def create_app(settings: Settings) -> FastAPI:
     """Build the API for the given settings."""
     database = Database(settings.database_url, settings.pool_max_size)
+    alert_store = AlertStore(settings.mongo_urls)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -31,6 +33,7 @@ def create_app(settings: Settings) -> FastAPI:
             yield
         finally:
             database.close()
+            alert_store.close()
 
     app = FastAPI(
         title="Audience Pulse",
@@ -41,8 +44,10 @@ def create_app(settings: Settings) -> FastAPI:
     )
     app.state.database = database
     app.state.settings = settings
+    app.state.alerts = alert_store
     app.include_router(auth.router)
     app.include_router(overview.router)
+    app.include_router(alerts.router)
 
     @app.get("/api/v1/health")
     def health() -> dict[str, str]:
@@ -78,6 +83,11 @@ def create_app(settings: Settings) -> FastAPI:
         """Say the data is unavailable, and nothing about why."""
         _LOG.error(json.dumps({"event": "database_unavailable", "error": type(error).__name__}))
         return JSONResponse({"detail": "data_unavailable"}, status_code=503)
+
+    @app.exception_handler(AlertStoreUnavailable)
+    def alerts_unavailable(_: Request, __: AlertStoreUnavailable) -> JSONResponse:
+        """Only alerts depend on MongoDB; the cause is logged where it happened."""
+        return JSONResponse({"detail": "alerts_unavailable"}, status_code=503)
 
     @app.exception_handler(RequestValidationError)
     def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:
