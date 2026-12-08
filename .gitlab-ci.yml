@@ -95,4 +95,10 @@ e2e:
   stage: e2e
   script:
     - docker compose up -d --build web
+    # MongoDB is not started yet: the rest of the application must work without it.
     - docker compose run --build --rm e2e
+    # The journeys below write data: this stack is thrown away with the job.
+    - docker compose run --build --rm alerts-init
+    - docker compose run --rm -e PULSE_E2E_WRITE=rules e2e
+    - docker compose run --rm alerts-init python -m pulse_data advance --to 2026-12-01 --incident azur:2026-12-01:40
+    - docker compose run --rm -e PULSE_E2E_WRITE=results e2e
