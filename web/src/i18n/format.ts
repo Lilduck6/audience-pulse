@@ -13,6 +13,17 @@ export function formatDay(iso: string, language: string): string {
   }).format(new Date(`${iso}T00:00:00Z`));
 }
 
+/** An instant, in the reader's own time zone. */
+export function formatDateTime(iso: string, language: string): string {
+  return new Intl.DateTimeFormat(locale(language), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
 /** A whole number with grouped thousands. */
 export function formatInt(value: number, language: string): string {
   return new Intl.NumberFormat(locale(language), { maximumFractionDigits: 0 }).format(value);

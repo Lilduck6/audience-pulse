@@ -6,6 +6,7 @@ import { Outlet, Route, Routes } from "react-router";
 import { LoginPage } from "../auth/LoginPage";
 import { RequireSession } from "../auth/RequireSession";
 import { useSession } from "../auth/session";
+import { AlertsPage } from "../features/alerts/AlertsPage";
 import { Header } from "./Header";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -40,6 +41,7 @@ export function App() {
       <Route element={<RequireSession />}>
         <Route element={<Layout />}>
           <Route path="/" element={<OverviewPage />} />
+          <Route path="/alerts" element={<AlertsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

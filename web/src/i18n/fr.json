@@ -50,5 +50,48 @@
   "notFound": {
     "title": "Cette page n'existe pas",
     "back": "Retour à la vue d'ensemble"
+  },
+  "nav": {
+    "label": "Pages",
+    "overview": "Vue d'ensemble",
+    "alerts": "Alertes"
+  },
+  "alerts": {
+    "title": "Alertes d'audience",
+    "date": "Date",
+    "channel": "Chaîne",
+    "audience": "Audience",
+    "reference": "Référence",
+    "drop": "Baisse",
+    "details": "Détail",
+    "view": "Voir ce jour",
+    "empty": "Aucune alerte pour l'instant.",
+    "emptyHint": "Les alertes apparaissent quand de nouveaux jours de données arrivent.",
+    "error": "Les alertes n'ont pas pu être chargées.",
+    "rules": "Règles",
+    "rulesError": "Les règles n'ont pas pu être chargées.",
+    "noRules": "Aucune règle pour l'instant.",
+    "ruleDrop": "Alerter quand la baisse dépasse (%)",
+    "create": "Créer la règle",
+    "summary": "{{channel}} · {{percent}} %",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activate": "Activer",
+    "deactivate": "Désactiver",
+    "delete": "Supprimer",
+    "activateNamed": "Activer la règle {{channel}}, {{percent}} %",
+    "deactivateNamed": "Désactiver la règle {{channel}}, {{percent}} %",
+    "deleteNamed": "Supprimer la règle {{channel}}, {{percent}} %",
+    "confirm": "Supprimer cette règle ?",
+    "duplicate": "Cette règle existe déjà.",
+    "unavailable": "Le stockage des alertes est indisponible. Rien n'a été modifié.",
+    "failed": "La modification n'a pas pu être enregistrée.",
+    "history": "Dernières modifications",
+    "historyError": "L'historique n'a pas pu être chargé.",
+    "noChanges": "Aucune modification pour l'instant.",
+    "created": "{{actor}} a créé la règle {{channel}}, {{percent}} %",
+    "activated": "{{actor}} a activé la règle {{channel}}, {{percent}} %",
+    "deactivated": "{{actor}} a désactivé la règle {{channel}}, {{percent}} %",
+    "deleted": "{{actor}} a supprimé la règle {{channel}}, {{percent}} %"
   }
 }

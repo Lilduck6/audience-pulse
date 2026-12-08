@@ -50,5 +50,48 @@
   "notFound": {
     "title": "This page does not exist",
     "back": "Back to the overview"
+  },
+  "nav": {
+    "label": "Pages",
+    "overview": "Overview",
+    "alerts": "Alerts"
+  },
+  "alerts": {
+    "title": "Audience alerts",
+    "date": "Date",
+    "channel": "Channel",
+    "audience": "Audience",
+    "reference": "Reference",
+    "drop": "Drop",
+    "details": "Details",
+    "view": "View this day",
+    "empty": "No alert yet.",
+    "emptyHint": "Alerts appear when new days of data are added.",
+    "error": "The alerts could not be loaded.",
+    "rules": "Rules",
+    "rulesError": "The rules could not be loaded.",
+    "noRules": "No rule yet.",
+    "ruleDrop": "Alert when the drop exceeds (%)",
+    "create": "Create rule",
+    "summary": "{{channel}} · {{percent}}%",
+    "active": "Active",
+    "inactive": "Inactive",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "delete": "Delete",
+    "activateNamed": "Activate the rule {{channel}}, {{percent}}%",
+    "deactivateNamed": "Deactivate the rule {{channel}}, {{percent}}%",
+    "deleteNamed": "Delete the rule {{channel}}, {{percent}}%",
+    "confirm": "Delete this rule?",
+    "duplicate": "This rule already exists.",
+    "unavailable": "The alert storage is unavailable. Nothing was changed.",
+    "failed": "The change could not be saved.",
+    "history": "Latest changes",
+    "historyError": "The history could not be loaded.",
+    "noChanges": "No change yet.",
+    "created": "{{actor}} created the rule {{channel}}, {{percent}}%",
+    "activated": "{{actor}} activated the rule {{channel}}, {{percent}}%",
+    "deactivated": "{{actor}} deactivated the rule {{channel}}, {{percent}}%",
+    "deleted": "{{actor}} deleted the rule {{channel}}, {{percent}}%"
   }
 }

@@ -17,6 +17,12 @@ function dropUserData(client: QueryClient): void {
   client.removeQueries({ predicate: isUserData });
 }
 
+/** The session changed in another tab: forget what was cached and ask who we are again. */
+export async function sessionChanged(client: QueryClient): Promise<void> {
+  dropUserData(client);
+  await client.invalidateQueries({ queryKey: SESSION_KEY });
+}
+
 /** Record that nobody is signed in any more, by choice or because the session ended. */
 export function forgetSession(client: QueryClient, byChoice: boolean): void {
   client.setQueryData(LEFT_KEY, byChoice);
@@ -90,10 +96,7 @@ export function useLogout() {
     },
     onError: async (error) => {
       // A refused token means the session changed in another tab: read it again.
-      if (error instanceof ApiError && error.status === 403) {
-        dropUserData(client);
-        await client.invalidateQueries({ queryKey: SESSION_KEY });
-      }
+      if (error instanceof ApiError && error.status === 403) await sessionChanged(client);
     },
   });
 }
