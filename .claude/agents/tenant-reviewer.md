@@ -22,6 +22,11 @@ Check every changed file against this list:
 8. Every new route has a test that calls it as a user of another organisation, and one that
    calls it without a session.
 9. Logs and error messages reveal no other organisation's data and no secret.
+10. MongoDB: the database and the account are chosen from the session's organisation, and every
+    query also filters on `org_id`. No object received from the client enters a filter.
+11. Only `data/pulse_data/mongo.py` and `api/pulse_api/alert_store.py` import `pymongo` or
+    `bson`. No MongoDB account or role gains a right it does not need, and the API never receives
+    the administrator address.
 
 Report each finding with the file, the line, how it could be exploited and the test that would
 prove it. If a rule cannot be checked from the code, say so. If you find nothing, say which

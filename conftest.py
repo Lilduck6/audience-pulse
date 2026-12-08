@@ -1,4 +1,4 @@
-"""Shared test fixtures: a throwaway PostgreSQL database, migrated once and emptied per test."""
+"""Shared test fixtures: throwaway PostgreSQL and MongoDB databases, emptied per test."""
 
 import os
 from collections.abc import Iterator
@@ -7,8 +7,11 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
-from infra.database_guard import app_password_for
+from infra.database_guard import app_password_for, check_mongo_server
 from psycopg.conninfo import make_conninfo
+from pymongo.uri_parser import parse_uri
+
+from pulse_data.mongo import ALERTS, API_USER, JOURNAL, AlertsAdmin, AlertsUnavailableError
 
 # Local-only defaults matching docker-compose.yml; CI provides its own values.
 OWNER_URL = os.environ.get(
@@ -17,6 +20,14 @@ OWNER_URL = os.environ.get(
     "@127.0.0.1:5432/pulse",
 )
 TEST_DATABASE = "pulse_test"
+# Local-only default matching docker-compose.yml; CI provides its own value.
+MONGO_ADMIN_URL = os.environ.get(
+    "MONGO_ADMIN_URL",
+    "mongodb://pulse_admin:pulse_mongo_local_dev_only"  # pragma: allowlist secret
+    "@127.0.0.1:27017/?authSource=admin",
+)
+# The two real organisations, and the two invented by the API tests.
+TEST_ORGANISATIONS = ("boreal", "sextant", "o1", "o2")
 
 
 @pytest.fixture(scope="session")
@@ -63,3 +74,57 @@ def app_conn(app_url: str, owner_conn: psycopg.Connection) -> Iterator[psycopg.C
     """Application connection; depends on owner_conn so the tables are emptied first."""
     with psycopg.connect(app_url, autocommit=True) as conn:
         yield conn
+
+
+@pytest.fixture(scope="session")
+def mongo_admin_url() -> str:
+    """Administrator address of the test MongoDB server, checked to be a throwaway one."""
+    check_mongo_server(MONGO_ADMIN_URL, os.environ)
+    return MONGO_ADMIN_URL
+
+
+@pytest.fixture(scope="session")
+def mongo_passwords() -> dict[str, str]:
+    """Password of each organisation's account in the test databases."""
+    return {org_id: f"{org_id}-test-only-passphrase" for org_id in TEST_ORGANISATIONS}
+
+
+@pytest.fixture(scope="session")
+def alerts_admin(mongo_admin_url: str, mongo_passwords: dict[str, str]) -> Iterator[AlertsAdmin]:
+    """Prepare the `pulse_test_*` databases and accounts from scratch."""
+    admin = AlertsAdmin(mongo_admin_url, prefix=TEST_DATABASE, timeout_ms=5_000)
+    try:
+        admin.ping()
+    except AlertsUnavailableError as error:
+        pytest.fail(f"No MongoDB. Start it with: docker compose up -d mongo\n{error}")
+    for org_id in TEST_ORGANISATIONS:
+        database = admin.database(org_id)
+        database.command("dropAllUsersFromDatabase")
+        database.command("dropAllRolesFromDatabase")
+        database.client.drop_database(database.name)
+    admin.setup(mongo_passwords)
+    yield admin
+    admin.close()
+
+
+@pytest.fixture
+def mongo_clean(alerts_admin: AlertsAdmin) -> AlertsAdmin:
+    """The test databases with no document left; accounts and indexes stay."""
+    for org_id in TEST_ORGANISATIONS:
+        for collection in (ALERTS, JOURNAL):
+            alerts_admin.database(org_id)[collection].delete_many({})
+    return alerts_admin
+
+
+@pytest.fixture
+def mongo_urls(
+    alerts_admin: AlertsAdmin, mongo_admin_url: str, mongo_passwords: dict[str, str]
+) -> dict[str, str]:
+    """Address of the application account, by organisation."""
+    [(host, port)] = parse_uri(mongo_admin_url)["nodelist"]
+    server = f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+    return {
+        org_id: f"mongodb://{API_USER}:{password}@{server}/"
+        f"?authSource={alerts_admin.database(org_id).name}"
+        for org_id, password in mongo_passwords.items()
+    }

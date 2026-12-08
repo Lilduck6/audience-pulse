@@ -1,9 +1,38 @@
 """The test suite must never reset a role password on a server that is not a throwaway one."""
 
 import pytest
-from infra.database_guard import LOCAL_APP_PASSWORD, app_password_for
+from infra.database_guard import LOCAL_APP_PASSWORD, app_password_for, check_mongo_server
 
 REMOTE = "postgresql://owner@db.example.com:5432/pulse"
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["mongodb://a@127.0.0.1:27017", "mongodb://a@localhost", "mongodb://a@[::1]:27017"],
+)
+def test_a_local_mongodb_server_is_accepted(url: str) -> None:
+    check_mongo_server(url, {})
+
+
+def test_the_ci_mongodb_service_is_accepted() -> None:
+    check_mongo_server("mongodb://a@mongo:27017", {"CI": "true"})
+
+
+@pytest.mark.parametrize(
+    ("url", "environ"),
+    [
+        ("mongodb://a@db.example.com", {}),
+        ("mongodb://a@db.example.com", {"CI": "true"}),
+        ("mongodb+srv://a@localhost", {}),
+        ("mongodb://a@localhost,db.example.com", {}),
+        ("mongodb://a@mongo:27017", {}),
+        # A password that looks like a local host must not pass for one.
+        ("mongodb://a:localhost@db.example.com", {}),  # pragma: allowlist secret
+    ],
+)
+def test_another_mongodb_server_is_refused(url: str, environ: dict[str, str]) -> None:
+    with pytest.raises(RuntimeError, match="not local"):
+        check_mongo_server(url, environ)
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "[::1]"])

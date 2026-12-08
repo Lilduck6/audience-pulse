@@ -9,7 +9,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.lock
 .venv/Scripts/python -m pip install --no-deps -e .
 git config core.hooksPath .githooks   # once per clone: blocks commits containing secrets
-docker compose up -d --wait db       # the tests need PostgreSQL
+docker compose up -d --wait db mongo   # the tests need PostgreSQL and MongoDB
 .venv/Scripts/python -m pytest
 .venv/Scripts/ruff check .
 .venv/Scripts/ruff format .

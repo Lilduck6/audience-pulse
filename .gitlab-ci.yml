@@ -44,8 +44,13 @@ python:
   services:
     - name: postgres:17
       alias: db
+    - name: mongo:8
+      alias: mongo
   variables:
-    # Throwaway database that lives only for this job.
+    # Throwaway databases that live only for this job.
+    MONGO_INITDB_ROOT_USERNAME: pulse_admin
+    MONGO_INITDB_ROOT_PASSWORD: pulse_mongo_ci_only # pragma: allowlist secret
+    MONGO_ADMIN_URL: mongodb://pulse_admin:pulse_mongo_ci_only@mongo:27017/?authSource=admin # pragma: allowlist secret
     POSTGRES_USER: pulse_owner
     POSTGRES_PASSWORD: pulse_ci_only # pragma: allowlist secret
     POSTGRES_DB: pulse
