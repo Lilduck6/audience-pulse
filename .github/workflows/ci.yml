@@ -31,7 +31,9 @@ jobs:
         env:
           # Throwaway database that lives only for this job.
           POSTGRES_USER: pulse_owner
-          POSTGRES_PASSWORD: pulse_ci_only # pragma: allowlist secret
+          # Made from the run number: these databases live only for this job and nothing
+          # outside it can reach them. Never do this for a database that is kept.
+          POSTGRES_PASSWORD: ci-db-${{ github.run_id }} # pragma: allowlist secret
           POSTGRES_DB: pulse
         ports:
           - "5432:5432"
@@ -43,16 +45,16 @@ jobs:
         env:
           # Throwaway database that lives only for this job.
           MONGO_INITDB_ROOT_USERNAME: pulse_admin
-          MONGO_INITDB_ROOT_PASSWORD: pulse_mongo_ci_only # pragma: allowlist secret
+          MONGO_INITDB_ROOT_PASSWORD: ci-mongo-${{ github.run_id }} # pragma: allowlist secret
         ports:
           - "27017:27017"
         options: >-
           --health-cmd "mongosh --quiet --eval 'db.runCommand({ping:1})'"
           --health-interval 5s --health-timeout 10s --health-retries 20
     env:
-      MONGO_ADMIN_URL: mongodb://pulse_admin:pulse_mongo_ci_only@127.0.0.1:27017/?authSource=admin # pragma: allowlist secret
-      DATABASE_URL: postgresql://pulse_owner:pulse_ci_only@127.0.0.1:5432/pulse # pragma: allowlist secret
-      PULSE_APP_PASSWORD: pulse_app_ci_only # pragma: allowlist secret
+      MONGO_ADMIN_URL: mongodb://pulse_admin:ci-mongo-${{ github.run_id }}@127.0.0.1:27017/?authSource=admin
+      DATABASE_URL: postgresql://pulse_owner:ci-db-${{ github.run_id }}@127.0.0.1:5432/pulse
+      PULSE_APP_PASSWORD: ci-app-${{ github.run_id }} # pragma: allowlist secret
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
