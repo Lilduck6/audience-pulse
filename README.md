@@ -81,10 +81,22 @@ cd web && npm ci && npm run lint && npm run typecheck && npm test && npm run bui
 ```
 
 On Linux or macOS, replace `.venv/Scripts` with `.venv/bin`. The Python tests use the database
-started by Compose, on port 5432, with the values of `.env.example`. If you changed them in
-`.env`, set the same `DATABASE_URL` and `PULSE_APP_PASSWORD` in your shell first: the tests set
-the password of the application's database role. If port 5432 is taken, set `PULSE_DB_PORT` in
-`.env` and the same port in `DATABASE_URL`.
+started by Compose, on port 5432. Set `PULSE_APP_PASSWORD` in your shell before `pytest`: the
+tests set the password of the application's database role and never choose it themselves. Use
+the value of your `.env`, copied from `.env.example`. In PowerShell:
+
+```powershell
+$env:PULSE_APP_PASSWORD = ((Select-String '^PULSE_APP_PASSWORD=' .env).Line -split '=|\s+#')[1]
+```
+
+In a POSIX shell:
+
+```bash
+export PULSE_APP_PASSWORD="$(sed -n 's/^PULSE_APP_PASSWORD=\([^ ]*\).*/\1/p' .env)"
+```
+
+If you changed the owner's password in `.env`, set the same `DATABASE_URL` too. If port 5432
+is taken, set `PULSE_DB_PORT` in `.env` and the same port in `DATABASE_URL`.
 
 ## Working with an AI assistant
 

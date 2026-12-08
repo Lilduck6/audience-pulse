@@ -48,7 +48,8 @@ Copy the values of `.env.example` into your environment (they are local only), t
 ```
 
 The tests create their own `pulse_test` database. They set the password of the `pulse_app`
-role from `PULSE_APP_PASSWORD` (default: the local value), which all databases share.
+role from `PULSE_APP_PASSWORD`, which all databases share. It has no default: set it in your
+shell before `pytest` (the local value is in `.env.example`).
 
 Demonstration accounts: `admin@boreal.example`, `analyst@boreal.example`, and the same for
 `sextant.example`. With `PULSE_LOCAL_DEMO=true` their password is `PULSE_DEMO_PASSWORD`.

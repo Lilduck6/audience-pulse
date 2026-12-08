@@ -1,7 +1,7 @@
 """The test suite must never reset a role password on a server that is not a throwaway one."""
 
 import pytest
-from infra.database_guard import LOCAL_APP_PASSWORD, app_password_for, check_mongo_server
+from infra.database_guard import app_password_for, check_mongo_server
 
 REMOTE = "postgresql://owner@db.example.com:5432/pulse"
 
@@ -36,8 +36,15 @@ def test_another_mongodb_server_is_refused(url: str, environ: dict[str, str]) ->
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "localhost", "[::1]"])
-def test_a_local_server_may_use_the_local_default(host: str) -> None:
-    assert app_password_for(f"postgresql://owner@{host}:5432/pulse", {}) == LOCAL_APP_PASSWORD
+@pytest.mark.parametrize("environ", [{}, {"PULSE_APP_PASSWORD": ""}])
+def test_the_tests_never_choose_a_password_themselves(host: str, environ: dict[str, str]) -> None:
+    with pytest.raises(RuntimeError, match="PULSE_APP_PASSWORD is not set"):
+        app_password_for(f"postgresql://owner@{host}:5432/pulse", environ)
+
+
+def test_the_ci_database_without_a_password_says_what_is_missing() -> None:
+    with pytest.raises(RuntimeError, match="PULSE_APP_PASSWORD is not set"):
+        app_password_for("postgresql://owner@db:5432/pulse", {"CI": "true"})
 
 
 def test_a_local_server_uses_the_given_password() -> None:
