@@ -1,6 +1,7 @@
 """Fill the gold schema with the fictional data, in a single transaction."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
+from dataclasses import replace
 from datetime import date, timedelta
 
 import psycopg
@@ -33,19 +34,52 @@ def load(
                 raise AlreadyLoadedError("data is already loaded")
             conn.execute(
                 "truncate gold.audience, gold.broadcast, gold.daily_channel,"
-                " gold.daily_market, gold.load_batch restart identity"
+                " gold.daily_market, gold.simulated_incident, gold.load_batch restart identity"
             )
         _upsert_catalogue(conn)
         first = end - timedelta(days=days - 1)
-        total = 0
-        for broadcasts, rows in _chunks(first, days, seed):
-            _copy(conn, broadcasts, rows)
-            total += len(broadcasts)
-        _aggregate(conn)
+        total = write_days(conn, first, days, seed)
         conn.execute(
             "insert into gold.load_batch (first_date, last_date) values (%s, %s)", (first, end)
         )
     return total
+
+
+def write_days(
+    conn: psycopg.Connection,
+    first: date,
+    days: int,
+    seed: int,
+    drops: Mapping[tuple[str, date], int] | None = None,
+) -> int:
+    """Generate and store `days` days from `first`, and return the number of broadcasts.
+
+    `drops` lowers, by a percentage, the minutes of a (channel, day). The caller holds
+    the transaction.
+    """
+    total = 0
+    for broadcasts, rows in _chunks(first, days, seed):
+        _copy(conn, broadcasts, _lowered(broadcasts, rows, drops or {}))
+        total += len(broadcasts)
+    _aggregate(conn, since=first)
+    return total
+
+
+def _lowered(
+    broadcasts: list[Broadcast], rows: list[AudienceRow], drops: Mapping[tuple[str, date], int]
+) -> list[AudienceRow]:
+    """Apply the simulated falls to the generated rows; the generator stays untouched."""
+    hit = {
+        b.broadcast_id: drops[b.channel_id, b.air_date]
+        for b in broadcasts
+        if (b.channel_id, b.air_date) in drops
+    }
+    return [
+        replace(r, minutes_viewed=r.minutes_viewed * (100 - hit[r.broadcast_id]) // 100)
+        if r.broadcast_id in hit
+        else r
+        for r in rows
+    ]
 
 
 def _upsert_catalogue(conn: psycopg.Connection) -> None:
@@ -105,8 +139,8 @@ def _copy(conn: psycopg.Connection, broadcasts: list[Broadcast], rows: list[Audi
             copy.write_row((r.broadcast_id, r.platform, r.age_group, r.minutes_viewed))
 
 
-def _aggregate(conn: psycopg.Connection) -> None:
-    """Rebuild the two daily tables the application reads."""
+def _aggregate(conn: psycopg.Connection, since: date) -> None:
+    """Fill the two daily tables the application reads, for the days from `since`."""
     conn.execute(
         """
         insert into gold.daily_channel
@@ -117,10 +151,14 @@ def _aggregate(conn: psycopg.Connection) -> None:
         from gold.broadcast b
         join gold.channel c using (channel_id)
         join gold.audience a using (broadcast_id)
+        where b.air_date >= %s
         group by b.air_date, b.channel_id, c.org_id
-        """
+        """,
+        (since,),
     )
     conn.execute(
         "insert into gold.daily_market (air_date, live_minutes)"
-        " select air_date, sum(live_minutes) from gold.daily_channel group by air_date"
+        " select air_date, sum(live_minutes) from gold.daily_channel"
+        " where air_date >= %s group by air_date",
+        (since,),
     )

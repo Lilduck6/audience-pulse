@@ -9,6 +9,7 @@ from pulse_data import load as load_module
 from pulse_data.__main__ import main
 from pulse_data.catalog import CHANNELS, PROGRAMMES
 from pulse_data.load import AlreadyLoadedError, load
+from pulse_data.mongo import AlertsAdmin
 from pulse_data.tenants import CHANNEL_OWNERS, ORGANISATIONS
 
 END = date(2026, 11, 30)
@@ -113,8 +114,13 @@ def test_command_line_loads_then_reports_existing_data(
     test_database_url: str,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
+    mongo_admin_url: str,
+    mongo_clean: AlertsAdmin,
 ) -> None:
     monkeypatch.setenv("DATABASE_URL", test_database_url)
+    # Only --reset needs MongoDB: it removes the alerts of the replaced data.
+    monkeypatch.setenv("MONGO_ADMIN_URL", mongo_admin_url)
+    monkeypatch.setenv("PULSE_MONGO_PREFIX", "pulse_test")
     arguments = ["load", "--days", "1", "--end", "2026-11-30"]
 
     assert main(arguments) == 0
