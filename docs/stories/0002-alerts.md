@@ -1,6 +1,7 @@
 # 0002: Audience alerts
 
-Status: in progress (0.2.0).
+Status: done in 0.2.0 (PULSE-13 to PULSE-19). The criteria are covered by automated tests; what is not
+verified is listed at the end.
 
 As a programming manager of a client organisation, I want to be warned when the audience of one
 of my channels drops sharply, so that I can react the next day.
@@ -30,3 +31,12 @@ A scheduler, e-mail, editing a rule, alerts on past days, read or unread marks, 
 
 Only live audience is compared. In this simulation the 7-day replay of a day is known as soon as
 the day arrives, which would be impossible in reality.
+
+## Not verified
+
+- A screen reader. Accessibility is checked automatically and by keyboard on one journey.
+- The page itself does not say which alert comes from a simulated incident: like all the data,
+  it is declared as fictional in the documentation.
+- Many organisations, many rules or many alerts: the lists are not paginated and nothing was
+  measured under load.
+- Recovery of the alert databases into an empty server.

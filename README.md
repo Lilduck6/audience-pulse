@@ -56,8 +56,10 @@ works and the Alerts page says it cannot load.
 ## How it is built
 
 ```
-browser ── nginx ── FastAPI ── PostgreSQL
-           React app  /api      row-level security
+browser ── nginx ── FastAPI ──┬── PostgreSQL   audiences, accounts, alert rules
+           React app  /api    │                row-level security
+                              └── MongoDB      alerts and history of rule changes
+                                               one database and account per organisation
 ```
 
 | Folder | Content |
@@ -75,9 +77,12 @@ browser ── nginx ── FastAPI ── PostgreSQL
   enforces it again.
 - The API connects with a role that owns nothing and cannot bypass those rules.
 - Asking for another organisation's channel answers like asking for one that does not exist.
+- In MongoDB, each organisation has its own database and account: the server itself refuses
+  crossing over.
 
-Reasons and limits: [ADR 0001](docs/adr/0001-postgres-row-level-security.md) and
-[ADR 0002](docs/adr/0002-server-side-sessions.md).
+Reasons and limits: [ADR 0001](docs/adr/0001-postgres-row-level-security.md),
+[ADR 0002](docs/adr/0002-server-side-sessions.md) and
+[ADR 0005](docs/adr/0005-mongodb-for-alerts.md).
 
 ## Tests
 
@@ -101,8 +106,9 @@ python -m venv .venv
 cd web && npm ci && npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-On Linux or macOS, replace `.venv/Scripts` with `.venv/bin`. The Python tests use the database
-started by Compose, on port 5432. Set `PULSE_APP_PASSWORD` in your shell before `pytest`: the
+On Linux or macOS, replace `.venv/Scripts` with `.venv/bin`. The Python tests use the two
+databases of Compose, on ports 5432 and 27017
+(`docker compose up -d --wait db mongo`). Set `PULSE_APP_PASSWORD` in your shell before `pytest`: the
 tests set the password of the application's database role and never choose it themselves. Use
 the value of your `.env`, copied from `.env.example`. In PowerShell:
 
@@ -134,10 +140,14 @@ how each one was found, in [docs/ai-review-log.md](docs/ai-review-log.md).
   ([ADR 0001](docs/adr/0001-postgres-row-level-security.md)).
 - Sign-in attempts are limited per e-mail and address only; there is no password reset and no
   second factor ([ADR 0002](docs/adr/0002-server-side-sessions.md)).
-- Accessibility is checked automatically on the sign-in and overview pages, and the keyboard on
-  one journey. It has not been tried with a screen reader.
+- Accessibility is checked automatically on the sign-in, overview and alerts pages, and the
+  keyboard on two journeys. It has not been tried with a screen reader.
 - Date fields follow the browser's language, which can differ from the one chosen in the app.
-- On a narrow phone the header takes three rows.
+- On a narrow phone the header takes four rows.
 - If another tab signs in as someone else, this tab keeps the old header until its next refused
   request or a reload.
-- No programme drill-down, export or alerts.
+- Alerts are raised only when days are added, by a command run by hand: there is no scheduler
+  and no e-mail. Rules cannot be edited, only replaced.
+- The days that trigger an alert are simulated, like all the data
+  ([how a drop is measured, and its limits](docs/metrics.md)).
+- No programme drill-down or export.

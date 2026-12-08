@@ -56,4 +56,62 @@ docker exec "$db" psql -U pulse_owner -d "$restore_db" -Atc "$counts"
 The filmed dataset and its rehearsal restore each contained 2 organisations,
 152,092 broadcasts, 1,520,920 audience rows and 4 accounts. Stop the local stack
 with `docker compose -f docker-compose.yml -f infra/docker-compose.demo.yml down`.
-The named volume retains its data.
+The named volumes retain their data.
+
+## Back up and rehearse the alerts (MongoDB)
+
+Alerts and the history of rule changes live in MongoDB, one database per
+organisation. The rules themselves are in PostgreSQL, so the backup above covers
+them. Back both up at the same time: nothing keeps the two copies in step.
+
+In the same shell, this dumps each database and restores it under another name,
+which no application account can read.
+
+```sh
+mongo=$(docker compose ps -q mongo)
+for org in boreal sextant; do
+  archive=$(mktemp "$BACKUP_DIR/pulse-$org-XXXXXXXX.archive")
+  docker exec "$mongo" bash -c 'mongodump --quiet -u "$MONGO_INITDB_ROOT_USERNAME" \
+    --authenticationDatabase admin \
+    --config <(printf "password: \"%s\"\n" "$MONGO_INITDB_ROOT_PASSWORD") \
+    --db "pulse_$1" --archive' bash "$org" > "$archive"
+  docker exec -i "$mongo" bash -c 'mongorestore --quiet -u "$MONGO_INITDB_ROOT_USERNAME" \
+    --authenticationDatabase admin \
+    --config <(printf "password: \"%s\"\n" "$MONGO_INITDB_ROOT_PASSWORD") \
+    --archive --nsFrom "pulse_$1.*" --nsTo "rehearsal_$1.*"' bash "$org" < "$archive"
+done
+counts='for (const org of ["boreal", "sextant"]) for (const prefix of ["pulse_", "rehearsal_"]) {
+  const d = db.getSiblingDB(prefix + org);
+  print(prefix + org, d.alerts.countDocuments(), d.rule_journal.countDocuments(),
+        d.alerts.getIndexes().length, d.rule_journal.getIndexes().length);
+}'
+docker exec "$mongo" bash -c 'mongosh --quiet -u "$MONGO_INITDB_ROOT_USERNAME" \
+  -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "$1"' bash "$counts"
+```
+
+Each line gives the alerts, history lines and indexes of one database: the
+restored copy must show the same numbers as its source. Run again, `mongorestore`
+reports duplicates into an existing `rehearsal_` database: remove it first.
+
+Rehearsed on a throwaway stack holding one rule change and one alert: 1 and 1
+document for Boréal, none for Sextant, two indexes on each collection, the same
+before and after. Recovery into an empty server has not been rehearsed; run
+`alerts-init` first so that the accounts exist.
+
+## Update an installation from 0.1.0
+
+Back up as above and note the four PostgreSQL numbers. Then, without changing
+`.env`:
+
+```sh
+docker compose -f docker-compose.yml -f infra/docker-compose.demo.yml up -d --build web
+docker compose -f docker-compose.yml -f infra/docker-compose.demo.yml run --rm --build alerts-init
+docker compose -f docker-compose.yml -f infra/docker-compose.demo.yml run --rm --build e2e
+```
+
+The first command adds the new tables and keeps the data. The second prepares the
+alert databases; without it, everything but alerts works. With no MongoDB password
+in `.env`, the local example values apply, which `alerts-init` accepts only when
+`PULSE_LOCAL_DEMO=true`. The last one plays the journeys that only read. The four
+PostgreSQL numbers must not change. Do not run `advance` or set `PULSE_E2E_WRITE`
+on data you want to keep as it is.
