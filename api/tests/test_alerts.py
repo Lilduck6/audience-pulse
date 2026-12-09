@@ -14,7 +14,7 @@ from conftest import PASSWORD
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from pulse_api.alert_store import OrgAlerts
+from pulse_api.alert_store import AlertStore, OrgAlerts
 from pulse_api.config import Settings
 from pulse_api.main import create_app
 from pulse_data.mongo import ALERTS, JOURNAL, AlertsAdmin
@@ -163,6 +163,7 @@ def test_creating_a_rule_records_who_did_it(admin: TestClient) -> None:
     [entry] = admin.get(JOURNAL_URL).json()
     at = datetime.fromisoformat(entry.pop("at"))
     assert at.tzinfo is not None
+    assert entry.pop("id")
     assert entry == {
         "actor": "admin@o1.example",
         "action": "created",
@@ -315,10 +316,16 @@ def test_deleting_a_rule_keeps_its_alerts(
     assert _actions(admin) == ["deleted", "created"]
 
 
-def _without_mongo(app_url: str) -> FastAPI:
-    """The application when nothing listens where MongoDB should be."""
+def _without_mongo(app_url: str, timeout_ms: int | None = None) -> FastAPI:
+    """The application when nothing listens where MongoDB should be.
+
+    A shorter `timeout_ms` gives the same refusals sooner, for tests not about how long they take.
+    """
     urls = {org_id: f"mongodb://127.0.0.1:1/pulse_test_{org_id}" for org_id in ("o1", "o2")}
-    return create_app(Settings(database_url=app_url, cookie_secure=False, mongo_urls=urls))
+    app = create_app(Settings(database_url=app_url, cookie_secure=False, mongo_urls=urls))
+    if timeout_ms is not None:
+        app.state.alerts = AlertStore(urls, timeout_ms=timeout_ms)
+    return app
 
 
 def test_nothing_changes_when_the_journal_cannot_be_written(
@@ -326,7 +333,7 @@ def test_nothing_changes_when_the_journal_cannot_be_written(
 ) -> None:
     rule_id = _create(admin)
 
-    with TestClient(_without_mongo(app_url)) as client:
+    with TestClient(_without_mongo(app_url, timeout_ms=300)) as client:
         cut_off = _sign_in(client, "admin@o1.example")
         changes: list[tuple[str, str, dict[str, Any] | None]] = [
             ("POST", RULES_URL, {"channel": "delta", "drop_percent": 25}),
@@ -348,7 +355,7 @@ def test_without_mongo_the_overview_and_the_rules_still_answer(
 ) -> None:
     _create(admin)
 
-    with TestClient(_without_mongo(app_url)) as client:
+    with TestClient(_without_mongo(app_url, timeout_ms=300)) as client:
         cut_off = _sign_in(client, "admin@o1.example")
         assert cut_off.get("/api/v1/overview").status_code == 200
         assert len(cut_off.get(RULES_URL).json()) == 1
@@ -367,6 +374,19 @@ def test_the_journal_keeps_what_it_says(admin: TestClient, mongo_clean: AlertsAd
 
     assert stored["org_id"] == "o1"
     assert mongo_clean.database("o2")[JOURNAL].count_documents({}) == 0
+
+
+def test_a_change_waiting_behind_another_does_not_look_like_an_outage(
+    admin: TestClient, alerts_app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("pulse_api.alert_store._TURN_SECONDS", 0.05)
+
+    with alerts_app.state.alerts.changing("o1"):
+        response = admin.post(RULES_URL, json={"channel": "alpha", "drop_percent": 25})
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "alerts_busy"}
+    assert admin.get(RULES_URL).json() == []
 
 
 def _overview_codes_during(
@@ -388,8 +408,13 @@ def _overview_codes_during(
 
 
 def test_changes_during_an_outage_do_not_take_the_other_organisations_overview(
-    alerts_app: FastAPI, app_url: str, owner_conn: psycopg.Connection
+    alerts_app: FastAPI,
+    app_url: str,
+    owner_conn: psycopg.Connection,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # About one change at a time: the limit on requests at once must not hide its removal.
+    monkeypatch.setattr("pulse_api.alert_store._AT_ONCE", 20)
     app = _without_mongo(app_url)
     with TestClient(app) as client:
         changer = _sign_in(client, "admin@o1.example")
@@ -410,6 +435,7 @@ def test_a_stalled_history_does_not_take_the_other_organisations_overview(
 
     # MongoDB answers, but every write of the history hangs.
     monkeypatch.setattr(OrgAlerts, "record", stalled)
+    monkeypatch.setattr("pulse_api.alert_store._AT_ONCE", 20)
 
     changes, seen = _overview_codes_during(admin, other_admin, range(1, 21))
 

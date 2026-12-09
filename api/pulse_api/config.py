@@ -11,11 +11,12 @@ _MONGO_PREFIX = "API_MONGO_URL_"
 class Settings:
     """Everything the API needs to start. MongoDB is optional: only alerts need it."""
 
-    database_url: str
+    # Both hold passwords: they stay out of the printed form of the settings.
+    database_url: str = field(repr=False)
     cookie_secure: bool = True
     session_hours: int = 8
     pool_max_size: int = 5
-    mongo_urls: Mapping[str, str] = field(default_factory=dict)
+    mongo_urls: Mapping[str, str] = field(default_factory=dict, repr=False)
 
     @classmethod
     def from_env(cls, environ: Mapping[str, str]) -> "Settings":

@@ -5,7 +5,7 @@ import { server } from "../test/server";
 import { apiFetch, setCsrfToken } from "./client";
 
 describe("apiFetch", () => {
-  test("sends the CSRF token only when something may change", async () => {
+  test("says which session it holds on every request", async () => {
     const seen: (string | null)[] = [];
     server.use(
       http.all("*/api/probe", ({ request }) => {
@@ -18,8 +18,9 @@ describe("apiFetch", () => {
     await apiFetch("/api/probe");
     await apiFetch("/api/probe", { method: "POST" });
     setCsrfToken(null);
+    await apiFetch("/api/probe");
 
-    expect(seen).toEqual([null, "token-1"]);
+    expect(seen).toEqual(["token-1", "token-1", null]);
   });
 
   test.each([

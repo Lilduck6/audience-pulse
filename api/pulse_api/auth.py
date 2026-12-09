@@ -37,7 +37,12 @@ def _cookie_name(settings: Settings) -> str:
     return "__Host-pulse_session" if settings.cookie_secure else "pulse_session"
 
 
-def current_user(request: Request) -> CurrentUser:
+def _holds_token(sent: str, user: CurrentUser) -> bool:
+    """Compare a token sent by a page with the session's, in constant time."""
+    return hmac.compare_digest(sent.encode(), user.csrf_token.encode())
+
+
+def session_user(request: Request) -> CurrentUser:
     """Resolve the session cookie, or answer 401."""
     database: Database = request.app.state.database
     token = request.cookies.get(_cookie_name(request.app.state.settings))
@@ -55,13 +60,26 @@ def current_user(request: Request) -> CurrentUser:
     return CurrentUser(*row)
 
 
+def current_user(request: Request) -> CurrentUser:
+    """The signed-in user, unless the page asking holds another session's token.
+
+    A browser keeps one cookie: once another tab signs in, an open page would show the new
+    account's figures under the previous name. A page says which session it holds with its CSRF
+    token. The header can only get a request refused: it never chooses what is read.
+    """
+    user = session_user(request)
+    sent = request.headers.get("x-csrf-token")
+    if request.method == "GET" and sent is not None and not _holds_token(sent, user):
+        raise HTTPException(409, "session_changed")
+    return user
+
+
 SignedIn = Annotated[CurrentUser, Depends(current_user)]
 
 
 def require_csrf(request: Request, user: SignedIn) -> CurrentUser:
     """For every route that changes something: the page must prove it holds the CSRF token."""
-    sent = request.headers.get("x-csrf-token", "")
-    if not hmac.compare_digest(sent.encode(), user.csrf_token.encode()):
+    if not _holds_token(request.headers.get("x-csrf-token", ""), user):
         raise HTTPException(403, "bad_csrf")
     return user
 
@@ -176,8 +194,8 @@ def login(body: LoginRequest, request: Request, response: Response) -> SessionIn
 
 
 @router.get("/me")
-def me(request: Request, user: SignedIn) -> SessionInfo:
-    """Who am I."""
+def me(request: Request, user: Annotated[CurrentUser, Depends(session_user)]) -> SessionInfo:
+    """Who am I: always answered, since this is how a page learns that its session changed."""
     return _session_info(request.app.state.database, user)
 
 

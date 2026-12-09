@@ -23,6 +23,18 @@ export async function sessionChanged(client: QueryClient): Promise<void> {
   await client.invalidateQueries({ queryKey: SESSION_KEY });
 }
 
+/**
+ * A reading was refused because the browser holds another session. Who we are becomes unknown, so
+ * the pages leave the screen and read nothing until the new session is known: reading earlier
+ * would only be refused again, over and over.
+ */
+export async function sessionReplaced(client: QueryClient): Promise<void> {
+  void client.cancelQueries({ predicate: isUserData });
+  // The order matters: data removed while its page is still on screen would be asked for again.
+  await client.resetQueries({ queryKey: SESSION_KEY });
+  dropUserData(client);
+}
+
 /** Record that nobody is signed in any more, by choice or because the session ended. */
 export function forgetSession(client: QueryClient, byChoice: boolean): void {
   client.setQueryData(LEFT_KEY, byChoice);
@@ -43,7 +55,10 @@ async function fetchSession(): Promise<Session | null> {
     setCsrfToken(session.csrf_token);
     return session;
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) return null;
+    if (error instanceof ApiError && error.status === 401) {
+      setCsrfToken(null);
+      return null;
+    }
     throw error;
   }
 }

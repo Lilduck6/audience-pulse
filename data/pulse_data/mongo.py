@@ -54,7 +54,10 @@ def mongo_passwords_from_env(environ: Mapping[str, str]) -> dict[str, str]:
     local_demo = environ.get("PULSE_LOCAL_DEMO") == "true"
     administrator = _administrator_password(environ.get("MONGO_ADMIN_URL", ""))
     if administrator in _PUBLISHED_PASSWORDS and not local_demo:
-        raise MongoSettingsError("MONGO_ADMIN_URL holds the published example password.")
+        raise MongoSettingsError(
+            "The MongoDB administrator password is the published example value: change"
+            " PULSE_MONGO_ADMIN_PASSWORD, which Compose writes into MONGO_ADMIN_URL."
+        )
     names = {
         organisation.org_id: f"PULSE_MONGO_PASSWORD_{organisation.org_id}".upper()
         for organisation in ORGANISATIONS

@@ -41,6 +41,12 @@ MongoDB has no equivalent of PostgreSQL row-level security, so keeping organisat
   not happen. A change is never saved without its line.
 - One rule change at a time per organisation, so that an outage cannot use up the PostgreSQL
   connections of the others. The queue belongs to one API process; several would each have one.
+- At most 8 requests of an organisation work on its alerts at once; more are refused at once, so
+  that they cannot occupy the server's threads. With 200 requests at once while MongoDB was down,
+  the other organisation's overview took at most 0.12 s, against 19.8 s without the limit
+  (measured on one computer). The limit is per API process, and would not protect against many
+  organisations flooding together. The places are shared by the users of one organisation: while
+  8 requests run, a colleague of that organisation is told the alerts are busy.
 - Two databases to back up, and nothing keeps the two copies in step
   ([operations](../operations.md)).
 - A simulated incident moves the market total that every organisation can read. With the

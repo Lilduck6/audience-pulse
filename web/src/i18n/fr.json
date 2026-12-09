@@ -58,6 +58,7 @@
   },
   "alerts": {
     "title": "Alertes d'audience",
+    "simulated": "Tous les chiffres sont inventés, y compris les chutes qui déclenchent les alertes.",
     "date": "Date",
     "channel": "Chaîne",
     "audience": "Audience",
@@ -85,6 +86,7 @@
     "confirm": "Supprimer cette règle ?",
     "duplicate": "Cette règle existe déjà.",
     "unavailable": "Le stockage des alertes est indisponible. Rien n'a été modifié.",
+    "busy": "Les alertes sont occupées par d'autres demandes. Rien n'a été modifié : réessayez.",
     "failed": "La modification n'a pas pu être enregistrée.",
     "history": "Dernières modifications",
     "historyError": "L'historique n'a pas pu être chargé.",

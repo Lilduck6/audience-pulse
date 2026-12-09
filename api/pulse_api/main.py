@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from pulse_api import alerts, auth, overview
-from pulse_api.alert_store import AlertStore, AlertStoreUnavailable
+from pulse_api.alert_store import AlertStore, AlertStoreBusy, AlertStoreUnavailable
 from pulse_api.config import Settings
 from pulse_api.db import Database
 
@@ -85,9 +85,10 @@ def create_app(settings: Settings) -> FastAPI:
         return JSONResponse({"detail": "data_unavailable"}, status_code=503)
 
     @app.exception_handler(AlertStoreUnavailable)
-    def alerts_unavailable(_: Request, __: AlertStoreUnavailable) -> JSONResponse:
+    def alerts_unavailable(_: Request, error: AlertStoreUnavailable) -> JSONResponse:
         """Only alerts depend on MongoDB; the cause is logged where it happened."""
-        return JSONResponse({"detail": "alerts_unavailable"}, status_code=503)
+        word = "alerts_busy" if isinstance(error, AlertStoreBusy) else "alerts_unavailable"
+        return JSONResponse({"detail": word}, status_code=503)
 
     @app.exception_handler(RequestValidationError)
     def invalid_request(_: Request, error: RequestValidationError) -> JSONResponse:

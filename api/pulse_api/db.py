@@ -1,5 +1,6 @@
 """Access to PostgreSQL through a small connection pool."""
 
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -7,6 +8,22 @@ import psycopg
 from psycopg_pool import ConnectionPool
 
 _TIMEOUT_SECONDS = 3
+
+
+def _name_failures_only(record: logging.LogRecord) -> bool:
+    """Keep the pool's log line, naming each failure by its kind only.
+
+    With a badly written address, the driver's message holds part of the password.
+    """
+    if isinstance(record.args, tuple):
+        record.args = tuple(
+            type(value).__name__ if isinstance(value, BaseException) else value
+            for value in record.args
+        )
+    return True
+
+
+logging.getLogger("psycopg.pool").addFilter(_name_failures_only)
 
 
 class Database:

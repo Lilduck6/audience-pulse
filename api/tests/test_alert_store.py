@@ -1,13 +1,14 @@
 """The module through which the API reads and writes one organisation's alerts."""
 
 import logging
+import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 
-from pulse_api.alert_store import AlertStore, AlertStoreUnavailable
+from pulse_api.alert_store import AlertStore, AlertStoreBusy, AlertStoreUnavailable
 from pulse_api.config import Settings
 from pulse_data.mongo import ALERTS, JOURNAL, AlertsAdmin
 
@@ -92,6 +93,55 @@ def test_record_adds_the_organisation_and_the_time(
     # Without a time zone, a browser would read the time as its own local time.
     assert first["at"].tzinfo is not None
     assert len(mine.journal(limit=1)) == 1
+
+
+def test_two_identical_lines_of_history_keep_their_own_identifier(store: AlertStore) -> None:
+    mine = store.for_org("o1")
+    for _ in range(2):
+        mine.record("deleted", "admin@o1.example", "r1", "alpha", "Alpha", 25)
+
+    first, second = (line["id"] for line in mine.journal())
+
+    assert isinstance(first, str) and isinstance(second, str)
+    assert first != second
+
+
+def test_a_change_that_waits_too_long_is_told_apart_from_an_outage(
+    store: AlertStore, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setattr("pulse_api.alert_store._TURN_SECONDS", 0.05)
+
+    with store.changing("o1"):
+        with pytest.raises(AlertStoreBusy), store.changing("o1"):
+            pass
+
+    assert "alerts_busy" in caplog.text
+    assert "alerts_unavailable" not in caplog.text
+
+
+def test_requests_of_one_organisation_beyond_the_limit_are_refused_at_once(
+    store: AlertStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("pulse_api.alert_store._AT_ONCE", 1)
+    # Long enough to show that the refusal does not wait for a turn.
+    monkeypatch.setattr("pulse_api.alert_store._TURN_SECONDS", 30)
+
+    with store.changing("o1"):
+        started = time.monotonic()
+        with pytest.raises(AlertStoreBusy), store.changing("o1"):
+            pass
+        with pytest.raises(AlertStoreBusy):
+            store.for_org("o1").journal()
+        with pytest.raises(AlertStoreBusy):
+            store.for_org("o1").alerts()
+        assert time.monotonic() - started < 5
+        # The other organisation has its own places.
+        assert store.for_org("o2").journal() == []
+
+    # The place is given back, whatever happened.
+    assert store.for_org("o1").journal() == []
+    with store.changing("o1"):
+        pass
 
 
 def test_an_organisation_without_settings_gets_nothing(store: AlertStore) -> None:

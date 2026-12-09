@@ -245,6 +245,17 @@ def test_database_down_is_503_without_details() -> None:
     assert response.json() == {"detail": "data_unavailable"}
 
 
+def test_printing_the_settings_never_shows_a_password() -> None:
+    environ = {
+        "API_DATABASE_URL": "postgresql://app:db-canary@db/pulse",  # pragma: allowlist secret
+        "API_MONGO_URL_O1": "mongodb://api:mongo-canary@mongo/pulse_o1",  # pragma: allowlist secret
+    }
+
+    shown = repr(Settings.from_env(environ))
+
+    assert "canary" not in shown
+
+
 def test_settings_from_environment() -> None:
     url = "postgresql://localhost/pulse"
     defaults = Settings.from_env({"API_DATABASE_URL": url})
@@ -267,6 +278,30 @@ def test_signing_in_again_ends_the_previous_session(client: TestClient) -> None:
     client.cookies.set("pulse_session", first)
 
     assert client.get(ME).status_code == 401
+
+
+def test_a_page_holding_another_session_s_token_reads_nothing(
+    client: TestClient, app: FastAPI
+) -> None:
+    old = _login(client).json()["csrf_token"]
+    # The same browser signs in as someone else: the cookie changes, the open page does not know.
+    new = _login(client, "admin@sextant.example").json()["csrf_token"]
+    # Every reading route, so that a route added later is covered too.
+    readings = [
+        path
+        for path, operations in app.openapi()["paths"].items()
+        if "get" in operations and path not in (ME, "/api/v1/health")
+    ]
+    assert len(readings) >= 5
+
+    for path in readings:
+        refused = client.get(path, headers={"X-CSRF-Token": old})
+        assert (refused.status_code, refused.json()) == (409, {"detail": "session_changed"}), path
+    assert client.get("/api/v1/alert-rules", headers={"X-CSRF-Token": new}).status_code == 200
+    # Saying nothing stays possible, and so does asking who we are now.
+    assert client.get("/api/v1/alert-rules").status_code == 200
+    me = client.get(ME, headers={"X-CSRF-Token": old})
+    assert me.status_code == 200 and me.json()["organisation"]["id"] == "sextant"
 
 
 def test_one_organisation_cannot_sign_the_other_out(client: TestClient, app: FastAPI) -> None:

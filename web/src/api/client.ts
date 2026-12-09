@@ -2,7 +2,7 @@
 
 let csrfToken: string | null = null;
 
-/** Remember the token the API asks for on every request that changes something. */
+/** Remember the session's token: required to change something, and sent with every request. */
 export function setCsrfToken(token: string | null): void {
   csrfToken = token;
 }
@@ -32,7 +32,8 @@ function detailOf(body: unknown): string {
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   const headers = new Headers(init.headers);
-  if (method !== "GET" && csrfToken) headers.set("X-CSRF-Token", csrfToken);
+  // Also on a reading: the API refuses it if the browser now holds another session.
+  if (csrfToken) headers.set("X-CSRF-Token", csrfToken);
   if (typeof init.body === "string") headers.set("Content-Type", "application/json");
 
   let response: Response;

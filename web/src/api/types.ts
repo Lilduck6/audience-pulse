@@ -34,6 +34,7 @@ export type Rule = {
 };
 
 export type JournalEntry = {
+  id: string;
   at: string;
   actor: string;
   action: "created" | "activated" | "deactivated" | "deleted";

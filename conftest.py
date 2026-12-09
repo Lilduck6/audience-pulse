@@ -7,7 +7,8 @@ import psycopg
 import pytest
 from alembic import command
 from alembic.config import Config
-from infra.database_guard import app_password_for, check_mongo_server
+from infra.database_guard import app_password_for, check_mongo_members, check_mongo_server
+from infra.mongo_cleanup import remove_test_data
 from psycopg.conninfo import make_conninfo
 from pymongo.uri_parser import parse_uri
 
@@ -97,14 +98,16 @@ def alerts_admin(mongo_admin_url: str, mongo_passwords: dict[str, str]) -> Itera
         admin.ping()
     except AlertsUnavailableError as error:
         pytest.fail(f"No MongoDB. Start it with: docker compose up -d mongo\n{error}")
-    for org_id in TEST_ORGANISATIONS:
-        database = admin.database(org_id)
-        database.command("dropAllUsersFromDatabase")
-        database.command("dropAllRolesFromDatabase")
-        database.client.drop_database(database.name)
-    admin.setup(mongo_passwords)
-    yield admin
-    admin.close()
+    # Before anything is deleted: the server must not lead the driver elsewhere.
+    check_mongo_members(mongo_admin_url, os.environ)
+    try:
+        remove_test_data(admin, TEST_ORGANISATIONS)
+        admin.setup(mongo_passwords)
+        yield admin
+    finally:
+        # No test account stays on the server between two runs, even if the preparation failed.
+        remove_test_data(admin, TEST_ORGANISATIONS)
+        admin.close()
 
 
 @pytest.fixture

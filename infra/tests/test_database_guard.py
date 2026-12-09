@@ -1,7 +1,9 @@
 """The test suite must never reset a role password on a server that is not a throwaway one."""
 
+import os
+
 import pytest
-from infra.database_guard import app_password_for, check_mongo_server
+from infra.database_guard import app_password_for, check_mongo_members, check_mongo_server
 
 REMOTE = "postgresql://owner@db.example.com:5432/pulse"
 
@@ -69,3 +71,42 @@ def test_a_remote_server_hidden_in_pghost_is_refused() -> None:
 def test_a_ci_database_with_its_own_password_is_accepted() -> None:
     environ = {"CI": "true", "PULSE_APP_PASSWORD": "chosen"}  # pragma: allowlist secret
     assert app_password_for("postgresql://owner@db:5432/pulse", environ) == "chosen"
+
+
+# What a server answers to "hello". A replica set lists its members, and the driver follows them.
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {},
+        {"setName": "rs", "hosts": ["127.0.0.1:27017", "localhost:27018"]},
+        {"setName": "rs", "hosts": ["[::1]:27017"], "primary": "[::1]:27017"},
+    ],
+)
+def test_a_mongodb_that_keeps_the_driver_here_is_accepted(answer: dict[str, object]) -> None:
+    check_mongo_members("mongodb://a@127.0.0.1:27017", {}, ask=lambda _: answer)
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"setName": "rs", "hosts": ["db.example.com:27017"]},
+        {"setName": "rs", "hosts": ["127.0.0.1:27017"], "passives": ["db.example.com:27017"]},
+        {"setName": "rs", "hosts": ["127.0.0.1:27017"], "arbiters": ["db.example.com:27017"]},
+        {"setName": "rs", "primary": "db.example.com:27017"},
+        {"setName": "rs", "hosts": ["mongo:27017"]},
+    ],
+)
+def test_a_mongodb_that_would_lead_the_driver_elsewhere_is_refused(
+    answer: dict[str, object],
+) -> None:
+    with pytest.raises(RuntimeError, match="Refusing"):
+        check_mongo_members("mongodb://a@127.0.0.1:27017", {}, ask=lambda _: answer)
+
+
+def test_the_ci_mongodb_service_may_name_itself() -> None:
+    answer = {"setName": "rs", "hosts": ["mongo:27017"]}
+    check_mongo_members("mongodb://a@mongo:27017", {"CI": "true"}, ask=lambda _: answer)
+
+
+def test_the_real_test_server_is_asked_and_accepted(mongo_admin_url: str) -> None:
+    check_mongo_members(mongo_admin_url, os.environ)

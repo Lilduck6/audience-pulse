@@ -43,6 +43,15 @@ describe("the alerts page", () => {
     expect(new Set(api.alertRequests)).toEqual(new Set(["GET /api/v1/alerts"]));
   });
 
+  test("says that the figures, drops included, are invented", async () => {
+    fakeApi(ANALYST);
+    renderApp("/alerts");
+
+    expect(
+      await screen.findByText("All figures are invented, including the drops that raise alerts."),
+    ).toBeInTheDocument();
+  });
+
   test("links each alert to the overview of that day", async () => {
     fakeApi(ADMIN);
     renderApp("/alerts");
@@ -93,6 +102,49 @@ describe("the alerts page", () => {
 
     expect(await screen.findByText(/Nothing was changed\./)).toBeInTheDocument();
     expect(within(await rules()).queryByText(/Azur · 40%/)).not.toBeInTheDocument();
+  });
+
+  test("says that the alerts are busy, not that the storage is down", async () => {
+    fakeApi(ADMIN);
+    server.use(
+      http.post("*/api/v1/alert-rules", () =>
+        HttpResponse.json({ detail: "alerts_busy" }, { status: 503 }),
+      ),
+    );
+    const app = renderApp("/alerts");
+
+    await createRule(app, "40");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The alerts are busy with other requests. Nothing was changed: try again.",
+    );
+  });
+
+  test("shows two identical changes made in the same millisecond", async () => {
+    fakeApi(ADMIN);
+    const line = {
+      at: "2026-12-02T08:00:00Z",
+      actor: ADMIN,
+      action: "deleted",
+      channel_id: "azur",
+      channel_name: "Azur",
+      drop_percent: 25,
+    };
+    server.use(
+      http.get("*/api/v1/alert-journal", () =>
+        HttpResponse.json([
+          { ...line, id: "one" },
+          { ...line, id: "two" },
+        ]),
+      ),
+    );
+    const complaints = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    renderApp("/alerts");
+
+    expect(await within(await history()).findAllByRole("listitem")).toHaveLength(2);
+    // React complains on the console when two lines of a list claim the same key.
+    expect(complaints).not.toHaveBeenCalled();
+    complaints.mockRestore();
   });
 
   test("does not send a rule twice while the answer is on its way", async () => {

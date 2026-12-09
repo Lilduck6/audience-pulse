@@ -22,6 +22,10 @@ sure the access is gone.
   both failures answer the same.
 - Routes that change something require the `X-CSRF-Token` header. Sign-in only accepts a JSON
   body, which a cross-site form cannot send.
+- The page sends that token with every reading too. A reading whose token is not the session's is
+  refused (409), so a tab left open cannot show the next account's figures under the previous
+  name. The header never chooses what is read: the cookie alone does, and a reading without the
+  header is still answered. `GET /api/v1/auth/me` is always answered.
 - After 5 failed attempts in 15 minutes for one (e-mail, IP address) pair, the answer is 429.
   The attempt is recorded before the password is checked, so parallel guesses cannot slip
   through.

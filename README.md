@@ -144,9 +144,9 @@ how each one was found, in [docs/ai-review-log.md](docs/ai-review-log.md).
 - Accessibility is checked automatically on the sign-in, overview and alerts pages, and the
   keyboard on two journeys. It has not been tried with a screen reader.
 - Date fields follow the browser's language, which can differ from the one chosen in the app.
-- On a narrow phone the header takes four rows.
-- If another tab signs in as someone else, this tab keeps the old header until its next refused
-  request or a reload.
+- On the narrowest phones (320 px wide) the header takes four rows.
+- If another tab signs in as someone else, this tab keeps showing what it had already read, under
+  the previous name, until it reads something again; it then switches to the new account.
 - Alerts are raised only when days are added, by a command run by hand: there is no scheduler
   and no e-mail. Rules cannot be edited, only replaced.
 - The days that trigger an alert are simulated, like all the data

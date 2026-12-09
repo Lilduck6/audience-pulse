@@ -58,6 +58,7 @@
   },
   "alerts": {
     "title": "Audience alerts",
+    "simulated": "All figures are invented, including the drops that raise alerts.",
     "date": "Date",
     "channel": "Channel",
     "audience": "Audience",
@@ -85,6 +86,7 @@
     "confirm": "Delete this rule?",
     "duplicate": "This rule already exists.",
     "unavailable": "The alert storage is unavailable. Nothing was changed.",
+    "busy": "The alerts are busy with other requests. Nothing was changed: try again.",
     "failed": "The change could not be saved.",
     "history": "Latest changes",
     "historyError": "The history could not be loaded.",

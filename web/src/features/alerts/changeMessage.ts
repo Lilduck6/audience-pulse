@@ -9,6 +9,7 @@ export function changeMessage(error: Error | null): string | null {
     if (error.detail === "unknown_rule") return null;
     if (error.detail === "duplicate_rule") return "alerts.duplicate";
     if (error.detail === "alerts_unavailable") return "alerts.unavailable";
+    if (error.detail === "alerts_busy") return "alerts.busy";
   }
   return "alerts.failed";
 }

@@ -10,10 +10,16 @@ Audience alerts.
 - Alerts page in French and English, with a link to the day in the overview.
 - The overview keeps working when MongoDB is down.
 - Browser journeys for the alerts, and backup and update instructions.
-- Fixed: with a badly written database address, the `load` and `advance` commands no longer
-  print the password in their error message. The migration and the API still pass the
-  driver's message to their logs.
+- Fixed: with a badly written database address, the `load` and `advance` commands, the
+  migration and the API no longer write the password in their messages or logs.
 - Fixed: no password is written in the CI files any more.
+- Fixed: a tab whose account changed in another tab switches to the new account at its next
+  reading, instead of showing its figures under the previous name.
+- Fixed: many requests of one organisation while MongoDB is down no longer delay the others.
+- Fixed: `--incident` takes a percentage written in plain digits only.
+- A refused request because the alerts are busy is no longer described as an outage.
+- The header takes less room on a phone, and the alerts page says that its figures are
+  invented.
 
 Updating from 0.1.0 keeps the data: see [docs/operations.md](docs/operations.md).
 

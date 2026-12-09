@@ -46,7 +46,9 @@ const ruleOf = (id: string, channel: string, dropPercent: number): Rule => ({
   active: true,
 });
 
+let entries = 0;
 const entryOf = (org: string, action: JournalEntry["action"], rule: Rule): JournalEntry => ({
+  id: `entry-${String((entries += 1))}`,
   at: "2026-12-02T08:00:00Z",
   actor: `admin@${org}.example`,
   action,
@@ -107,12 +109,28 @@ export function fakeApi(signedIn: string | null = null) {
     signInElsewhere(email: string) {
       state.current = ACCOUNTS[email] ?? null;
     },
+    // The path of every reading refused because it named another session.
+    staleReadings: [] as string[],
+    // How long "who am I" takes to answer, in milliseconds.
+    sessionDelay: 0,
+    // The same account signs in again elsewhere: only the session, and so its token, is new.
+    signInAgainElsewhere() {
+      if (state.current) state.current = { ...state.current, csrf_token: "csrf-renewed" };
+    },
+  };
+  /** A page that names a session the browser no longer holds is refused. */
+  const stale = (request: Request) => {
+    const sent = request.headers.get("x-csrf-token");
+    const refusing = request.method === "GET" && sent !== null && sent !== state.current?.csrf_token;
+    if (refusing) state.staleReadings.push(new URL(request.url).pathname);
+    return refusing;
   };
   /** The checks of the API, in its order: session, role, token. */
   const guard = (request: Request, { admin = false, write = false } = {}) => {
     state.alertRequests.push(`${request.method} ${new URL(request.url).pathname}`);
     const user = state.current;
     if (!user) return { refusal: refused(401, "not_authenticated") };
+    if (stale(request)) return { refusal: refused(409, "session_changed") };
     if (admin && user.role !== "admin") return { refusal: refused(403, "forbidden") };
     if (write && request.headers.get("x-csrf-token") !== user.csrf_token)
       return { refusal: refused(403, "bad_csrf") };
@@ -176,9 +194,10 @@ export function fakeApi(signedIn: string | null = null) {
       record(org, actor, "deleted", rule);
       return new HttpResponse(null, { status: 204 });
     }),
-    http.get("*/api/v1/auth/me", () =>
-      state.current ? HttpResponse.json(state.current) : refused(401, "not_authenticated"),
-    ),
+    http.get("*/api/v1/auth/me", async () => {
+      await delay(state.sessionDelay);
+      return state.current ? HttpResponse.json(state.current) : refused(401, "not_authenticated");
+    }),
     http.post("*/api/v1/auth/login", async ({ request }) => {
       const body = (await request.json()) as { email: string; password: string };
       const account = ACCOUNTS[body.email.trim().toLowerCase()];
@@ -195,13 +214,15 @@ export function fakeApi(signedIn: string | null = null) {
     }),
     http.get("*/api/v1/overview", ({ request }) => {
       if (!state.current) return refused(401, "not_authenticated");
+      if (stale(request)) return refused(409, "session_changed");
       const query = new URL(request.url).searchParams;
       state.overviewQueries.push(query.toString());
       return HttpResponse.json(
         overviewOf({ from: query.get("from"), to: query.get("to"), channel: query.get("channel") }),
       );
     }),
-    http.get("*/api/v1/meta", async () => {
+    http.get("*/api/v1/meta", async ({ request }) => {
+      if (state.current && stale(request)) return refused(409, "session_changed");
       const asked = state.current;
       await state.metaGate;
       await delay(0);

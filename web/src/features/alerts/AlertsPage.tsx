@@ -15,6 +15,7 @@ export function AlertsPage() {
   return (
     <>
       <h1>{t("alerts.title")}</h1>
+      <p className="quiet">{t("alerts.simulated")}</p>
       <AlertList />
       {session?.role === "admin" && (
         <>

@@ -14,6 +14,7 @@ from pulse_data.advance import (
     Incident,
     add_days,
     evaluate_pending,
+    parse_incident,
 )
 from pulse_data.alerts import Alert
 from pulse_data.load import load
@@ -235,32 +236,40 @@ def test_an_alert_is_never_written_to_another_organisation(environment: AlertsAd
     assert _alerts(environment, "sextant") == []
 
 
-@pytest.mark.parametrize(
-    "incidents",
-    [
-        ["nochannel:2026-12-01:40"],
-        ["azur:2026-12-01:0"],
-        ["azur:2026-12-01:100"],
-        ["azur-40"],
-        ["azur:2026-13-01:40"],
-        ["azur:2026-11-30:40"],
-        ["azur:2026-12-05:40"],
-        ["azur:2026-12-01:40", "azur:2026-12-01:30"],
-    ],
+# `int()` accepts all of these as 40; a command that changes data takes plain digits only.
+@pytest.mark.parametrize("percent", ["4_0", "+40", " 40", "40 ", "\u0664\u0660"])
+def test_an_incident_percentage_is_written_in_plain_digits(percent: str) -> None:
+    with pytest.raises(AdvanceError):
+        parse_incident(f"azur:2026-12-01:{percent}")
+
+
+# Each of these is refused; loading five weeks takes a second, so they share one load.
+_REFUSED_INCIDENTS = (
+    ["nochannel:2026-12-01:40"],
+    ["azur:2026-12-01:0"],
+    ["azur:2026-12-01:100"],
+    ["azur-40"],
+    ["azur:2026-13-01:40"],
+    ["azur:2026-11-30:40"],
+    ["azur:2026-12-05:40"],
+    ["azur:2026-12-01:40", "azur:2026-12-01:30"],
 )
+
+
 def test_a_bad_incident_changes_nothing(
     loaded: psycopg.Connection,
     environment: AlertsAdmin,
     capsys: pytest.CaptureFixture[str],
-    incidents: list[str],
 ) -> None:
     before = _state(loaded)
-    options = [part for incident in incidents for part in ("--incident", incident)]
 
-    assert main(["advance", "--to", "2026-12-01", *options]) == 2
+    for incidents in _REFUSED_INCIDENTS:
+        options = [part for incident in incidents for part in ("--incident", incident)]
 
-    assert capsys.readouterr().err
-    assert _state(loaded) == before
+        assert main(["advance", "--to", "2026-12-01", *options]) == 2, incidents
+
+        assert capsys.readouterr().err, incidents
+        assert _state(loaded) == before, incidents
 
 
 def test_the_same_incident_given_twice_counts_once(loaded: psycopg.Connection) -> None:

@@ -1,5 +1,6 @@
 """Add new days after the loaded ones, then write the alerts they raise."""
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -14,6 +15,8 @@ from pulse_data.mongo import AlertsAdmin
 MAX_DAYS_PER_RUN = 366
 # The oldest day a condition looks at: the same weekday four weeks earlier.
 _HISTORY = timedelta(weeks=4)
+# `int()` would also read "4_0", "+40" or " 40": a command that changes data takes plain digits.
+_DIGITS = re.compile(r"[0-9]+")
 
 
 @dataclass(frozen=True)
@@ -33,6 +36,8 @@ def parse_incident(text: str) -> Incident:
     """Read CHANNEL:DATE:PERCENT, or refuse it."""
     try:
         channel_id, day, percent = text.split(":")
+        if not _DIGITS.fullmatch(percent):
+            raise ValueError
         incident = Incident(channel_id, date.fromisoformat(day), int(percent))
     except ValueError:
         raise AdvanceError(f"Incident {text!r} is not CHANNEL:DATE:PERCENT.") from None

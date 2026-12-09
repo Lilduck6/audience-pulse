@@ -2,13 +2,16 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "../api/client";
-import { forgetSession } from "../auth/session";
+import { forgetSession, sessionReplaced } from "../auth/session";
 
-/** Create the cache. Any request refused for lack of a session empties it. */
+/** Create the cache. A request refused because the session ended or changed empties it. */
 export function createQueryClient(): QueryClient {
   const onError = (error: Error) => {
+    if (!(error instanceof ApiError)) return;
+    // Another tab signed in: ask who we are now, and read everything again.
+    if (error.detail === "session_changed") void sessionReplaced(client);
     // A wrong password is also a 401, but no session was lost.
-    if (error instanceof ApiError && error.status === 401 && error.detail !== "invalid_credentials")
+    else if (error.status === 401 && error.detail !== "invalid_credentials")
       forgetSession(client, false);
   };
   const client: QueryClient = new QueryClient({

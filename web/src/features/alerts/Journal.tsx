@@ -25,7 +25,7 @@ export function Journal() {
   return (
     <ol className="history">
       {history.data.map((entry) => (
-        <li key={`${entry.at}-${entry.action}-${entry.channel_id}-${String(entry.drop_percent)}`}>
+        <li key={entry.id}>
           <time dateTime={entry.at}>{formatDateTime(entry.at, language)}</time>
           <span>
             {t(`alerts.${entry.action}`, {

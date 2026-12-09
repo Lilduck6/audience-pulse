@@ -2,6 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, test } from "vitest";
 
+import { apiFetch, setCsrfToken } from "../api/client";
 import { fakeApi, PASSWORD } from "../test/fakeApi";
 import { renderApp } from "../test/renderApp";
 import { server } from "../test/server";
@@ -141,6 +142,111 @@ describe("signing in and out", () => {
 });
 
 describe("a session replaced in another tab", () => {
+  test("sends no token once the server says nobody is signed in", async () => {
+    fakeApi();
+    let seen: string | null = "not asked";
+    server.use(
+      http.get("*/api/probe", ({ request }) => {
+        seen = request.headers.get("x-csrf-token");
+        return HttpResponse.json({});
+      }),
+    );
+    setCsrfToken("token-of-a-session-that-ended");
+    renderApp("/login");
+    await screen.findByRole("button", { name: "Sign in" });
+
+    // The sign-in page is shown while the server is still being asked: look again until it answered.
+    await waitFor(async () => {
+      await apiFetch("/api/probe");
+      expect(seen).toBeNull();
+    });
+  });
+
+  test("is noticed at the next reading, never mixing two organisations", async () => {
+    const api = fakeApi(BOREAL);
+    const app = renderApp("/");
+    expect(await screen.findByText("Azur")).toBeInTheDocument();
+    api.signInElsewhere("admin@sextant.example");
+
+    await app.user.click(screen.getByRole("link", { name: "Alerts" }));
+
+    expect(await screen.findByText("Réseau Sextant")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Deactivate the rule Mistral, 30%" }),
+    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(document.body).not.toHaveTextContent("Azur");
+    });
+    expect(screen.queryByText("Groupe Boréal")).not.toBeInTheDocument();
+  });
+
+  test("shows nothing of the old organisation while the new one is loading", async () => {
+    const api = fakeApi(BOREAL);
+    const app = renderApp("/");
+    expect(await screen.findByText("Azur")).toBeInTheDocument();
+    // The channels of the new organisation are slow: the old ones must not fill the gap.
+    let release = () => {};
+    api.metaGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    api.signInElsewhere("admin@sextant.example");
+
+    await app.user.click(screen.getByRole("link", { name: "Alerts" }));
+
+    expect(await screen.findByText("Réseau Sextant")).toBeInTheDocument();
+    expect(screen.queryByText("Azur")).not.toBeInTheDocument();
+    release();
+    expect(
+      await screen.findByRole("button", { name: "Deactivate the rule Mistral, 30%" }),
+    ).toBeInTheDocument();
+  });
+
+  test("reads nothing again until it knows the new session", async () => {
+    const api = fakeApi(BOREAL);
+    const app = renderApp("/");
+    expect(await screen.findByText("Azur")).toBeInTheDocument();
+    api.sessionDelay = 200;
+    api.signInElsewhere("admin@sextant.example");
+
+    await app.user.click(screen.getByRole("link", { name: "Alerts" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Deactivate the rule Mistral, 30%" }),
+    ).toBeInTheDocument();
+    // Each reading of the page may be refused once: never the same one again and again.
+    expect(api.staleReadings.length).toBeGreaterThan(0);
+    expect(api.staleReadings).toHaveLength(new Set(api.staleReadings).size);
+  });
+
+  test("keeps the same page working after the same account signed in anew", async () => {
+    const api = fakeApi(BOREAL);
+    const app = renderApp("/");
+    const channel = await screen.findByRole("combobox", { name: "Channel" });
+    await screen.findByText("2,500");
+    api.signInAgainElsewhere();
+
+    await app.user.selectOptions(channel, "azur");
+
+    expect(await screen.findByText("1,500")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(await screen.findByRole("combobox", { name: "Channel" })).toHaveValue("azur");
+  });
+
+  test("reads again by itself when the same account signed in anew", async () => {
+    const api = fakeApi(BOREAL);
+    const app = renderApp("/");
+    expect(await screen.findByText("Azur")).toBeInTheDocument();
+    api.signInAgainElsewhere();
+
+    await app.user.click(screen.getByRole("link", { name: "Alerts" }));
+
+    expect(await screen.findByRole("table", { name: "Audience alerts" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Deactivate the rule Azur, 25%" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   test("is noticed at sign-out, which then works", async () => {
     const api = fakeApi(BOREAL);
     const app = renderApp("/");

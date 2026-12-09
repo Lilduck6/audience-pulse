@@ -117,6 +117,7 @@ class RuleChange(BaseModel):
 class JournalEntry(BaseModel):
     """One change made to a rule."""
 
+    id: str
     at: dt.datetime
     actor: str
     action: Literal["created", "activated", "deactivated", "deleted"]

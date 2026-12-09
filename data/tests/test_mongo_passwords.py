@@ -78,6 +78,8 @@ def test_the_published_administrator_password_needs_a_declared_local_demonstrati
     environ = GOOD | {"MONGO_ADMIN_URL": address}
     with pytest.raises(MongoSettingsError, match="MONGO_ADMIN_URL") as error:
         mongo_passwords_from_env(environ)
+    # Under Compose the address is built from this variable: it is the one to change.
+    assert "PULSE_MONGO_ADMIN_PASSWORD" in str(error.value)
     assert written not in str(error.value)
     assert mongo_passwords_from_env(environ | {"PULSE_LOCAL_DEMO": "true"})
 

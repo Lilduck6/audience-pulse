@@ -1,6 +1,6 @@
 # 0002: Audience alerts
 
-Status: done in 0.2.0 (PULSE-13 to PULSE-19). The criteria are covered by automated tests; what is not
+Status: done in 0.2.0 (PULSE-13 to PULSE-19, then PULSE-23). The criteria are covered by automated tests; what is not
 verified is listed at the end.
 
 As a programming manager of a client organisation, I want to be warned when the audience of one
@@ -35,8 +35,8 @@ the day arrives, which would be impossible in reality.
 ## Not verified
 
 - A screen reader. Accessibility is checked automatically and by keyboard on one journey.
-- The page itself does not say which alert comes from a simulated incident: like all the data,
-  it is declared as fictional in the documentation.
+- The alerts page says that all its figures, drops included, are invented. It does not single
+  out the alerts that come from a simulated incident: the API cannot read that record.
 - Many organisations, many rules or many alerts: the lists are not paginated and nothing was
   measured under load.
 - Recovery of the alert databases into an empty server.
